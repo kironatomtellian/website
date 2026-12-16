@@ -8,7 +8,6 @@ import data from "../data/presenters.json";
   <div class="kit container">
     <div class="kit__head">
       <h1 class="display-xxl kit__title" data-split>For <em>presenters</em></h1>
-      <p class="kit__intro" data-fade>{data.intro}</p>
     </div>
 
     <section class="kit__section" aria-labelledby="kit-bios">
@@ -16,7 +15,6 @@ import data from "../data/presenters.json";
       <div class="kit__cards" data-stagger>
         {data.bios.map((b, i) => (
           <div class="kit__card">
-            <p class="mono kit__label">{b.label}</p>
             <div class="kit__bio" id={`bio-${i}`}>
               {b.text.split("\n\n").map((p) => <p>{p}</p>)}
             </div>
@@ -24,7 +22,6 @@ import data from "../data/presenters.json";
           </div>
         ))}
         <div class="kit__card">
-          <p class="mono kit__label">Full · season biography</p>
           <p>The full biography with competition history and studies, as on the biography page.</p>
           <a class="pill pill--solid kit__copy" href={withBase(data.fullBioPath)}>Read and copy →</a>
         </div>
@@ -32,17 +29,13 @@ import data from "../data/presenters.json";
     </section>
 
     <section class="kit__section" aria-labelledby="kit-photos">
-      <div class="kit__side">
-        <h2 id="kit-photos" class="display-l kit__h">Photos</h2>
-        <p>Credit {data.photoCredit}. Free for concert promotion.</p>
-      </div>
+      <h2 id="kit-photos" class="display-l kit__h">Photos</h2>
       <div class="kit__photos" data-stagger>
         {data.photos.map((p) => (
           <figure>
-            <a href={withBase(p.src)} download>
+            <a href={withBase(p.src)} download aria-label={`Download photo: ${p.label}`}>
               <img src={withBase(p.src)} alt={p.alt} loading="lazy" decoding="async" />
             </a>
-            <figcaption class="mono">{p.label} · download ↓</figcaption>
           </figure>
         ))}
       </div>
@@ -53,9 +46,7 @@ import data from "../data/presenters.json";
       <dl class="kit__prog">
         {data.programmes.map((p) => (
           <div>
-            <dt class="mono">{p.label}</dt>
-            <dd class="kit__prog-title">{p.title}</dd>
-            <dd class="kit__prog-note">{p.note}</dd>
+            <dt class="kit__prog-title">{p.title}</dt>
           </div>
         ))}
       </dl>
@@ -152,8 +143,16 @@ import data from "../data/presenters.json";
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    outline: 1px solid transparent;
+    transition: outline-color 300ms, box-shadow 400ms var(--ease-out-expo);
     font-size: 0.9375rem;
     line-height: 1.55;
+  }
+
+  .motion .kit__card:hover,
+  .kit__card:hover {
+    outline-color: var(--vermilion-deep);
+    box-shadow: 0 14px 32px rgba(11, 11, 11, 0.10);
   }
 
   .kit__card p {
@@ -186,16 +185,28 @@ import data from "../data/presenters.json";
     margin: 0;
   }
 
+  .kit__photos a {
+    display: block;
+    overflow: hidden;
+    outline: 2px solid transparent;
+    transition: outline-color 300ms;
+  }
+
+  .kit__photos a:hover,
+  .kit__photos a:focus-visible {
+    outline-color: var(--vermilion-deep);
+  }
+
   .kit__photos img {
+    display: block;
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
+    transition: transform 700ms var(--ease-out-expo);
   }
 
-  .kit__photos figcaption {
-    margin-top: var(--space-2);
-    font-size: 0.75rem;
-    color: var(--bone-muted);
+  .kit__photos a:hover img {
+    transform: scale(1.04);
   }
 
   .kit__prog {
@@ -210,22 +221,17 @@ import data from "../data/presenters.json";
     border-bottom: 1px solid var(--bone-rule);
   }
 
-  .kit__prog dt {
-    color: var(--bone-muted);
-    font-size: 0.75rem;
+  .kit__prog div {
+    transition: background 300ms, box-shadow 300ms;
+    padding-left: var(--space-4);
   }
 
-  .kit__prog dd {
-    margin: 0;
+  .kit__prog div:hover {
+    background: #fff;
+    box-shadow: inset 2px 0 0 var(--vermilion-deep);
   }
 
   .kit__prog-title {
-    margin-top: var(--space-2) !important;
     font-size: 1.125rem;
-  }
-
-  .kit__prog-note {
-    font-size: 0.875rem;
-    color: var(--bone-muted);
   }
 </style>

@@ -70,12 +70,9 @@ const rows = groupRuns(concerts);
   }
 
   .season__head {
-    align-items: end;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
     margin-bottom: var(--space-12);
-  }
-
-  .season__title {
-    grid-column: 1 / 3;
   }
 
   .season__title {
@@ -87,11 +84,9 @@ const rows = groupRuns(concerts);
   }
 
   .season__intro {
-    grid-column: 3 / 5;
-    max-width: 30rem;
     margin: 0;
     color: var(--muted);
-    font-size: 1.0625rem;
+    font-size: 0.875rem;
     line-height: 1.5;
   }
 
@@ -204,7 +199,6 @@ const rows = groupRuns(concerts);
 
   @media (max-width: 768px) {
     .season__head { grid-template-columns: 1fr; }
-    .season__title, .season__intro { grid-column: 1; }
     .season__row {
       grid-template-columns: 1fr auto;
       gap: var(--space-2) var(--space-4);

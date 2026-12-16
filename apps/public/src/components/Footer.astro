@@ -5,7 +5,7 @@ import contact from "../data/contact.json";
 
 <footer class="site-footer bg-bone">
   <div class="container site-footer__inner">
-    <a class="site-footer__book" href={withBase("/contact")} data-split>Get in <em>touch</em> <span class="site-footer__arrow" aria-hidden="true" data-magnet="0.4">→</span></a>
+    <a class="site-footer__book" href={withBase("/contact")} data-fade><span>Get in <em>touch</em></span> <span class="site-footer__arrow" aria-hidden="true">→</span></a>
 
     <div class="site-footer__contacts" data-stagger>
       {contact.people.map((p, i) => (
@@ -44,6 +44,15 @@ import contact from "../data/contact.json";
     font-size: clamp(3.5rem, 9vw, 9.5rem);
     line-height: 0.85;
     letter-spacing: -0.035em;
+  }
+
+  .site-footer__arrow {
+    display: inline-block;
+    transition: transform 600ms var(--ease-out-expo);
+  }
+
+  .site-footer__book:hover .site-footer__arrow {
+    transform: translateX(0.12em);
   }
 
   .site-footer__book em {

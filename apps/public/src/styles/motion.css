@@ -83,14 +83,14 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding: 0.12em 0.12em 0.26em;
+  margin: -0.12em -0.12em -0.26em;
 }
 
 .motion [data-split] .split-w > span {
   display: inline-block;
-  transform: translateY(105%);
-  transition: transform 1000ms var(--ease-out-expo);
+  transform: translateY(140%);
+  transition: transform 1100ms var(--ease-out-expo);
   transition-delay: calc(var(--i, 0) * 70ms);
 }
 

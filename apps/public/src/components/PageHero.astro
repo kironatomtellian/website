@@ -51,9 +51,9 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
      title sits beside it (below it on phones), so nothing is covered. */
   .page-hero--media {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
     padding: calc(var(--nav-h) + var(--space-6)) var(--gutter) var(--space-12);
   }
 
@@ -64,13 +64,15 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
   .page-hero__media {
     grid-column: 2;
     grid-row: 1;
+    display: flex;
+    justify-content: flex-end;
   }
 
   .page-hero__img {
     display: block;
     width: auto;
     height: auto;
-    max-width: min(52vw, 56rem);
+    max-width: 100%;
     max-height: calc(100svh - var(--nav-h) - 4rem);
     filter: grayscale(1) contrast(1.06);
   }
@@ -143,8 +145,8 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
     display: inline-block;
     overflow: hidden;
     vertical-align: top;
-    padding-bottom: 0.1em;
-    margin-bottom: -0.1em;
+    padding: 0.12em 0.12em 0.26em;
+    margin: -0.12em -0.12em -0.26em;
   }
 
   .page-hero__w > span {
@@ -171,7 +173,7 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
   }
 
   @keyframes page-hero-rise {
-    from { transform: translateY(105%); }
+    from { transform: translateY(140%); }
   }
 
   @keyframes page-hero-fade {

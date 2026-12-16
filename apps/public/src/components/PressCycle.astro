@@ -81,7 +81,8 @@ const { quotes } = Astro.props;
   }
 
   .press-cycle__text {
-    max-width: 24ch;
+    max-width: min(100%, 68rem);
+    text-wrap: balance;
     margin-inline: auto;
     margin-bottom: var(--space-4);
     position: relative;
@@ -128,13 +129,13 @@ const { quotes } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--rule);
-    border-radius: 50%;
+    border: 0;
+    background: none;
     color: inherit;
-    transition: border-color 200ms, color 200ms;
+    transition: color 200ms;
   }
   .press-cycle__chev svg { width: 1.25rem; height: 1.25rem; }
-  .press-cycle__chev:hover { border-color: var(--vermilion); color: var(--vermilion); }
+  .press-cycle__chev:hover { color: var(--vermilion); }
 
   .press-cycle__dot {
     width: 8px;
@@ -174,7 +175,6 @@ const { quotes } = Astro.props;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let idx = 0;
     let timer: number | null = null;
-    let paused = false;
     const INTERVAL = 9000;
 
     const show = (i: number) => {
@@ -192,7 +192,7 @@ const { quotes } = Astro.props;
     const next = () => show(idx + 1);
 
     const start = () => {
-      if (reduce || paused || timer !== null) return;
+      if (reduce || timer !== null) return;
       timer = window.setInterval(next, INTERVAL);
     };
 
@@ -218,11 +218,6 @@ const { quotes } = Astro.props;
         start();
       });
     });
-
-    root.addEventListener("mouseenter", () => { paused = true; stop(); });
-    root.addEventListener("mouseleave", () => { paused = false; start(); });
-    root.addEventListener("focusin", () => { paused = true; stop(); });
-    root.addEventListener("focusout", () => { paused = false; start(); });
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stop(); else start();
