@@ -61,6 +61,7 @@
   "download": {
     "label": "Download biography",
     "file": "/files/kiron-atom-tellian-biography.pdf",
-    "note": "PDF · A4 · season 2026/27"
+    "shortLabel": "Download short biography",
+    "shortFile": "/files/kiron-atom-tellian-biography-short.pdf"
   }
 }

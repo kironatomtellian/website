@@ -19,15 +19,6 @@
       "thumbnail": null
     },
     {
-      "title": "Interview with The Violin Channel at Carnegie Hall",
-      "description": "Interview before sold-out debut at Zankel Hall at Carnegie Hall with The Violin Channel.",
-      "details": null,
-      "url": "https://www.instagram.com/reel/DQXXI9zAHPV/?igsh=MXN1aGhzYTN5OXIyaQ==",
-      "source": "instagram",
-      "youtubeId": null,
-      "thumbnail": "/img/media/02.jpg"
-    },
-    {
       "title": "YCA Susan Wadsworth International Auditions Winner’s Concert",
       "description": "Winner's Concert at the Gilder Lehrman Hall at the Morgan Library & Museum.",
       "details": "Alexander Scriabin — Piano Sonata No. 2 in G-sharp Minor, Op. 19 (Sonata Fantasy) Johann Strauss (Schulz-Evler) — Arabesque on themes from \"By the Beautiful Blue Danube\" Frédéric Chopin — Mazurka Op. 33, No. 4",
@@ -97,7 +88,7 @@
       "url": "https://www.youtube.com/watch?v=j3_7xn5TRZo",
       "source": "youtube",
       "youtubeId": "j3_7xn5TRZo",
-      "thumbnail": "/img/media/10.png"
+      "thumbnail": "/img/media/10.jpg"
     },
     {
       "title": "Interview after the Nashville International Chopin Competition",
@@ -110,9 +101,9 @@
     },
     {
       "title": "ORF Interview",
-      "description": "Recent interview by ORF Niederösterreich. Sadly, it's only available in German. Read it via the following link: https://noe.orf.at/stories/3165185/Published on the 17. July 2022.",
+      "description": "Interview by ORF Niederösterreich, July 17, 2022 (in German).",
       "details": null,
-      "url": null,
+      "url": "https://noe.orf.at/stories/3165185/",
       "source": "external",
       "youtubeId": null,
       "thumbnail": "/img/media/12.jpg"

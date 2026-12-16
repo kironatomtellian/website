@@ -54,18 +54,18 @@
       "source": "youtube"
     },
     {
-      "title": "Interview with The Violin Channel at Carnegie Hall",
-      "description": "Interview before sold-out debut at Zankel Hall at Carnegie Hall with The Violin Channel.",
-      "youtubeId": null,
-      "thumbnail": "/img/media/02.jpg",
-      "url": "https://www.instagram.com/reel/DQXXI9zAHPV/?igsh=MXN1aGhzYTN5OXIyaQ==",
-      "source": "instagram"
+      "title": "Frederic Rzewski — The People United Will Never Be Defeated",
+      "description": "Recorded live in Vienna, Austria.",
+      "youtubeId": "KA_jYMAcfT4",
+      "thumbnail": "/img/media/16.jpg",
+      "url": "https://youtu.be/KA_jYMAcfT4",
+      "source": "youtube"
     },
     {
       "title": "YCA Susan Wadsworth Auditions Winner’s Concert",
       "description": "Winner's Concert at the Gilder Lehrman Hall at the Morgan Library & Museum.",
       "youtubeId": "XJ-q2G6jPpE",
-      "thumbnail": "/img/media-yca-winners.jpg",
+      "thumbnail": "/img/media/03.jpg",
       "url": "https://www.youtube.com/live/XJ-q2G6jPpE?feature=shared",
       "source": "youtube"
     },
@@ -80,52 +80,24 @@
   ],
   "gallery": [
     {
-      "src": "/img/gallery-01.jpg",
+      "src": "/img/gallery/01.jpg",
       "alt": "Kiron Atom Tellian portrait 1"
     },
     {
-      "src": "/img/gallery-02.jpg",
+      "src": "/img/gallery/05.jpg",
       "alt": "Kiron Atom Tellian portrait 2"
     },
     {
-      "src": "/img/gallery-03.jpg",
+      "src": "/img/gallery/11.jpg",
       "alt": "Kiron Atom Tellian portrait 3"
     },
     {
-      "src": "/img/gallery-04.jpg",
+      "src": "/img/gallery/15.jpg",
       "alt": "Kiron Atom Tellian portrait 4"
     },
     {
-      "src": "/img/gallery-05.jpg",
+      "src": "/img/gallery/17.jpg",
       "alt": "Kiron Atom Tellian portrait 5"
-    },
-    {
-      "src": "/img/gallery-06.jpg",
-      "alt": "Kiron Atom Tellian portrait 6"
-    },
-    {
-      "src": "/img/gallery-07.jpg",
-      "alt": "Kiron Atom Tellian portrait 7"
-    },
-    {
-      "src": "/img/gallery-08.jpg",
-      "alt": "Kiron Atom Tellian portrait 8"
-    },
-    {
-      "src": "/img/gallery-09.jpg",
-      "alt": "Kiron Atom Tellian portrait 9"
-    },
-    {
-      "src": "/img/gallery-10.jpg",
-      "alt": "Kiron Atom Tellian portrait 10"
-    },
-    {
-      "src": "/img/gallery-11.jpg",
-      "alt": "Kiron Atom Tellian portrait 11"
-    },
-    {
-      "src": "/img/gallery-12.jpg",
-      "alt": "Kiron Atom Tellian portrait 12"
     }
   ],
   "photoCredit": "© Photos Shervin Lainez",

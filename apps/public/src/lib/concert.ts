@@ -133,14 +133,14 @@ export function groupRuns(concerts: Concert[]): Concert[][] {
   return runs;
 }
 
-/** "APR 1 + 3" over "2027 · 2 concerts", so a run never reads as one date. */
+/** "APR 1 + 3" over "2027", so a run never reads as one date. */
 export function runLabel(runIn: Concert[]): { days: string; sub: string } {
   const run = [...runIn].sort((a, b) => a.date.localeCompare(b.date));
   const first = run[0].date;
   const month = new Date(first + "T12:00:00Z").toLocaleString("en", { month: "short", timeZone: "UTC" }).toUpperCase();
   const days = run.map((c) => String(Number(c.date.slice(8, 10)))).join(" + ");
   const year = first.slice(0, 4);
-  return { days: `${month} ${days}`, sub: run.length > 1 ? `${year} · ${run.length} concerts` : year };
+  return { days: `${month} ${days}`, sub: year };
 }
 
 const COUNTRY_FIX: Record<string, string> = {

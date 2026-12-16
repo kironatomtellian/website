@@ -14,7 +14,7 @@ const words = title.trim().split(/\s+/);
 ---
 
 <section class="hero" aria-label="Introduction">
-  <div class="hero__media" data-parallax="0.25">
+  <div class="hero__media">
   <img
     class="hero__img"
     src={withBase(image)}
@@ -37,7 +37,6 @@ const words = title.trim().split(/\s+/);
     </h1>
     <p class="mono hero__subtitle">{subtitle}</p>
   </div>
-  <span class="hero__cue" aria-hidden="true"><i></i></span>
 </section>
 
 <style>
@@ -65,8 +64,6 @@ const words = title.trim().split(/\s+/);
     /* Wide screens crop the sides, never the face. */
     object-position: 50% 28%;
     filter: grayscale(1) contrast(1.08);
-    transform: scale(1.04);
-    animation: hero-zoom 1600ms var(--ease-out-expo) 50ms forwards;
   }
 
   .hero__veil {
@@ -116,35 +113,6 @@ const words = title.trim().split(/\s+/);
     animation: hero-rise 700ms var(--ease-out-expo) 700ms forwards;
   }
 
-  /* A thin line that keeps falling, so the hero invites a scroll. */
-  .hero__cue {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    z-index: 1;
-    width: 1px;
-    height: var(--space-8);
-    overflow: hidden;
-    background: rgba(239, 235, 227, 0.2);
-  }
-
-  .hero__cue i {
-    position: absolute;
-    inset: 0;
-    background: var(--vermilion);
-    animation: hero-cue 2.4s var(--ease-in-out) 1.4s infinite;
-    transform: translateY(-100%);
-  }
-
-  @keyframes hero-cue {
-    0% { transform: translateY(-100%); }
-    60%, 100% { transform: translateY(100%); }
-  }
-
-  @keyframes hero-zoom {
-    to { transform: scale(1); }
-  }
-
   @keyframes hero-rise {
     to { opacity: 1; transform: translateY(0); }
   }
@@ -158,6 +126,5 @@ const words = title.trim().split(/\s+/);
     .hero__img { animation: none; transform: none; }
     .hero__line,
     .hero__subtitle { animation: none; opacity: 1; transform: none; }
-    .hero__cue { display: none; }
   }
 </style>

@@ -13,18 +13,18 @@ export interface Props {
   aside?: string;
   /** The title is the artist's name: set in the name face. */
   name?: boolean;
+  intro?: string;
 }
-const { title, italic, image, imageAlt = "", imagePosition = "50% 30%", eyebrow, aside, name = false } = Astro.props;
+const { title, italic, image, imageAlt = "", eyebrow, aside, intro, name = false } = Astro.props;
 const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false })), ...(italic ? italic.split(/\s+/).map((w) => ({ w, it: true })) : [])];
 ---
 
 <header class={`page-hero ${image ? "page-hero--media" : "page-hero--plain"}`}>
   {image && (
-    <div class="page-hero__media" data-parallax="0.2">
-      <img class="page-hero__img" src={withBase(image)} alt={imageAlt} style={`object-position: ${imagePosition}`} loading="eager" fetchpriority="high" decoding="async" />
+    <div class="page-hero__media">
+      <img class="page-hero__img" src={withBase(image)} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
     </div>
   )}
-  {image && <div class="page-hero__veil" aria-hidden="true"></div>}
   <div class="container page-hero__content">
     <div>
       {eyebrow && <p class="mono page-hero__eyebrow">{eyebrow}</p>}
@@ -35,6 +35,7 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
           </>
         ))}
       </h1>
+      {intro && <p class="page-hero__intro">{intro}</p>}
     </div>
     {aside && <p class="mono page-hero__aside" set:html={aside} />}
   </div>
@@ -46,11 +47,14 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
     overflow: hidden;
   }
 
+  /* The photo keeps its own proportions, so nothing is cut off, and the
+     title sits beside it (below it on phones), so nothing is covered. */
   .page-hero--media {
-    min-height: clamp(26rem, 70svh, 45rem);
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: var(--space-12);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-8);
+    padding: calc(var(--nav-h) + var(--space-6)) var(--gutter) var(--space-12);
   }
 
   .page-hero--plain {
@@ -58,22 +62,34 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
   }
 
   .page-hero__media {
-    position: absolute;
-    inset: 0;
+    grid-column: 2;
+    grid-row: 1;
   }
 
   .page-hero__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(52vw, 56rem);
+    max-height: calc(100svh - var(--nav-h) - 4rem);
     filter: grayscale(1) contrast(1.06);
-    animation: page-hero-zoom 1800ms var(--ease-out-expo) both;
   }
 
-  .page-hero__veil {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(11, 11, 11, 0.6) 0%, rgba(11, 11, 11, 0.1) 30%, rgba(11, 11, 11, 0.25) 60%, rgba(11, 11, 11, 0.95) 100%);
+  .page-hero--media .page-hero__content {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+    margin: 0;
+  }
+
+  .page-hero--media .page-hero__title {
+    font-size: clamp(3rem, 6.4vw, 7rem);
+  }
+
+  .page-hero__intro {
+    margin: var(--space-6) 0 0;
+    color: var(--muted);
+    font-size: 1.125rem;
   }
 
   .page-hero__content {
@@ -85,6 +101,16 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-6);
+  }
+
+  @media (max-width: 860px) {
+    .page-hero--media {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--nav-h) 0 var(--space-8);
+    }
+    .page-hero__media { grid-column: 1; }
+    .page-hero__img { width: 100%; max-width: 100%; max-height: none; }
+    .page-hero--media .page-hero__content { grid-row: 2; padding: 0 var(--gutter); }
   }
 
   .page-hero__eyebrow {
@@ -152,12 +178,7 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
     from { opacity: 0; transform: translateY(12px); }
   }
 
-  @keyframes page-hero-zoom {
-    from { transform: scale(1.12); }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .page-hero__img,
     .page-hero__eyebrow,
     .page-hero__aside,
     .page-hero__w > span { animation: none; }

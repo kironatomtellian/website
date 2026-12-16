@@ -29,14 +29,14 @@ const blocks = data.blocks as Block[];
           <figcaption class="mono">{data.intro.publication} · {data.intro.date}</figcaption>
         </figure>
       )}
-      {data.download?.file && (
-        <a class="bio__dl" href={withBase(data.download.file)} download>
-          <span class="mono bio__dl-note">{data.download.note}</span>
-          <span class="bio__dl-label">{data.download.label}</span>
-          <span class="bio__dl-icon" aria-hidden="true">↓</span>
-        </a>
-      )}
-      <a class="link-line bio__kit" href={withBase("/presenters")}>Short versions for presenters →</a>
+      <div class="bio__dls">
+        {data.download?.file && (
+          <a class="bio__dl" href={withBase(data.download.file)} download>{data.download.label}</a>
+        )}
+        {data.download?.shortFile && (
+          <a class="bio__dl" href={withBase(data.download.shortFile)} download>{data.download.shortLabel}</a>
+        )}
+      </div>
     </aside>
 
     <div class="bio__body">
@@ -101,67 +101,28 @@ const blocks = data.blocks as Block[];
     color: var(--muted);
   }
 
-  /* Download card: stays in view beside the text while reading. */
+  .bio__dls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
   .bio__dl {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem 1rem;
-    align-items: end;
-    width: 100%;
-    padding: 1.5rem;
-    background: var(--bone);
-    color: var(--black);
-    overflow: hidden;
-    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid rgba(239, 235, 227, 0.35);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    transition: background 200ms, border-color 200ms, color 200ms;
   }
 
-  .bio__dl::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
+  .bio__dl:hover,
+  .bio__dl:focus-visible {
     background: var(--vermilion);
-    transform: translateY(101%);
-    transition: transform 500ms var(--ease-out-expo);
-  }
-
-  .bio__dl:hover::before,
-  .bio__dl:focus-visible::before {
-    transform: none;
-  }
-
-  .bio__dl-note {
-    grid-column: 1 / -1;
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--bone-muted);
-    transition: color 300ms;
-  }
-
-  .bio__dl:hover .bio__dl-note {
+    border-color: var(--vermilion);
     color: var(--black);
-  }
-
-  .bio__dl-label {
-    font-family: var(--display);
-    font-size: 2rem;
-    line-height: 1;
-  }
-
-  .bio__dl-icon {
-    font-size: 1.75rem;
-    line-height: 1;
-    transition: transform 500ms var(--ease-out-expo);
-  }
-
-  .bio__dl:hover .bio__dl-icon {
-    transform: translateY(4px);
-  }
-
-  .bio__kit {
-    font-size: 0.8125rem;
   }
 
   .bio__body {

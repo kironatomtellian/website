@@ -9,14 +9,14 @@ const items = mediaData.items;
 const kind = (url: string | null, yt: string | null) => {
   if (yt || url?.includes("youtu")) return "Video";
   if (url?.includes("oe1.orf")) return "Radio";
-  if (url?.includes("orf") || url?.includes("instagram")) return "Interview";
+  if (url?.includes("orf")) return "Interview";
   return "Article";
 };
 const thumb = (t: string | null) => (t?.startsWith("/") ? withBase(t) : t);
 ---
 
 <Layout title="Media · Kiron Atom Tellian">
-  <PageHero title="Audio &" italic="Video" eyebrow="Media" image="/img/media-hero.jpg" imageAlt="" imagePosition="50% 40%" />
+  <PageHero title="Audio &" italic="Video" eyebrow="Media" image="/img/media-hero.jpg" imageAlt="" />
 
   <section class="media container">
     <ul class="media__grid">
@@ -24,15 +24,11 @@ const thumb = (t: string | null) => (t?.startsWith("/") ? withBase(t) : t);
         const k = kind(m.url, m.youtubeId);
         return (
           <li class="media__item" data-fade style={`transition-delay: ${(i % 3) * 90}ms`}>
-            <a class="media__link" href={m.url ?? "#"} target="_blank" rel="noopener noreferrer" data-cursor={k === "Video" ? "Play" : "Open"}>
+            <a class="media__link" href={m.url ?? "#"} target="_blank" rel="noopener noreferrer" data-view="media" data-title={m.title} data-kind={k} data-cursor="View">
               {thumb(m.thumbnail) ? (
                 <span class="media__frame" data-tilt>
                   <img src={thumb(m.thumbnail)} alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
-                  {k === "Video" && (
-                    <span class="media__play" aria-hidden="true">
-                      <svg width="22" height="24" viewBox="0 0 26 30"><path d="M3 2 L24 15 L3 28 Z" fill="currentColor" /></svg>
-                    </span>
-                  )}
+                  {(k === "Video" || k === "Radio") && <span class="play" aria-hidden="true"><svg viewBox="0 0 26 30"><path d="M3 2 L24 15 L3 28 Z" fill="currentColor" /></svg></span>}
                 </span>
               ) : (
                 <span class="media__frame media__frame--text">{m.title.includes("Harrison") ? "HarrisonParrott" : m.title}</span>
@@ -84,35 +80,6 @@ const thumb = (t: string | null) => (t?.startsWith("/") ? withBase(t) : t);
     height: 100%;
     object-fit: cover;
     transition: transform 700ms var(--ease-out-expo);
-  }
-
-  /* One play button for every video, over a light veil that quiets any
-     button already printed on the thumbnail. */
-  .media__play {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(11, 11, 11, 0.28);
-    color: var(--black);
-    transition: background 400ms var(--ease-out-expo);
-  }
-
-  .media__play svg {
-    box-sizing: content-box;
-    padding: 1.25rem 1.125rem 1.25rem 1.375rem;
-    border-radius: 50%;
-    background: var(--vermilion);
-    transition: transform 500ms var(--ease-out-expo);
-  }
-
-  .media__link:hover .media__play {
-    background: rgba(11, 11, 11, 0.1);
-  }
-
-  .media__link:hover .media__play svg {
-    transform: scale(1.12);
   }
 
   .media__frame--text {

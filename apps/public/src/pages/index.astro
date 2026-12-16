@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
-import NextBand from "../components/NextBand.astro";
 import PressFeature from "../components/PressFeature.astro";
 import SeasonBoard from "../components/SeasonBoard.astro";
 import FullBleedImage from "../components/FullBleedImage.astro";
@@ -10,11 +9,10 @@ import BioTeaser from "../components/BioTeaser.astro";
 import MediaGrid from "../components/MediaGrid.astro";
 import PhotoTicker from "../components/PhotoTicker.astro";
 import data from "../data/home.json";
-import { upcomingConcerts, recentConcerts } from "../lib/season";
+import { upcomingConcerts } from "../lib/season";
 
 // Same order as the live site: quotes, next concerts, photo, more press,
 // biography, photo, recordings, gallery.
-const next = upcomingConcerts[0];
 const board = upcomingConcerts.slice(0, 10);
 ---
 
@@ -26,15 +24,12 @@ const board = upcomingConcerts.slice(0, 10);
     imageAlt={data.hero.imageAlt}
   />
 
-  <NextBand concert={next} />
-
   <PressFeature lead={data.pressFeature.lead} others={data.pressFeature.others} />
 
   <SeasonBoard
     concerts={board}
-    recent={recentConcerts}
-    total={upcomingConcerts.length}
-    title="Concerts"
+    title="Major engagements coming up"
+    intro="A selection of major engagements coming up."
   />
 
   <FullBleedImage src={data.secondaryImage.src} alt={data.secondaryImage.alt} />

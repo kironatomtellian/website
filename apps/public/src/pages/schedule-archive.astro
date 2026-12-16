@@ -6,17 +6,17 @@ import { cityOf, groupByYear, groupRuns, runLabel, whatOf, withLineOf } from "..
 import { pastConcerts } from "../lib/season";
 
 const years = groupByYear(pastConcerts);
-const first = years[years.length - 1]?.year;
 ---
 
 <Layout title="Past concerts · Kiron Atom Tellian">
   <PageHero
     eyebrow="Past concerts"
-    title={`${pastConcerts.length} concerts,`}
-    italic={`since ${first}`}
+    title="Major"
+    italic="concerts"
+    intro="A selection of major concerts."
     image="/img/archive-hero.jpg"
     imageAlt=""
-    imagePosition="50% 25%"
+   
   />
 
   <nav class="archive-years container" aria-label="Years" data-stagger>
@@ -28,7 +28,6 @@ const first = years[years.length - 1]?.year;
       <div class="archive__year" id={`y${y.year}`}>
         <div class="archive__head">
           <div class="archive__year-n" data-split>{y.year}</div>
-          <div class="archive__count">{y.items.length} concerts</div>
         </div>
         <ol class="archive__rows" data-stagger>
           {groupRuns(y.items).map((r) => (
@@ -92,12 +91,6 @@ const first = years[years.length - 1]?.year;
     font-size: 4.5rem;
     line-height: 0.9;
     color: var(--vermilion);
-  }
-
-  .archive__count {
-    margin-top: var(--space-2);
-    font-size: 0.875rem;
-    color: var(--muted);
   }
 
   .archive__rows {

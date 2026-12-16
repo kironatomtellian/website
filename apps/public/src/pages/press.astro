@@ -6,7 +6,8 @@ import data from "../data/press.json";
 const lead = data.lead;
 const [before, after] = lead.emphasis ? lead.quote.split(lead.emphasis) : [lead.quote, ""];
 const quotes = data.quotes;
-const names = [...new Set(quotes.map((q) => q.publication))];
+// One ticker entry per publication that has an article online, linking to the newest.
+const names = [...new Map(quotes.filter((q) => q.url).reverse().map((q) => [q.publication, q.url!])).entries()].reverse();
 ---
 
 <Layout title="Press · Kiron Atom Tellian" bodyClass="nav-solid">
@@ -17,10 +18,10 @@ const names = [...new Set(quotes.map((q) => q.publication))];
         “{before}{lead.emphasis && <em>{lead.emphasis}</em>}{after}”
       </h1>
     </div>
-    <div class="marquee press-lead__marquee" aria-hidden="true">
-      {[0, 1].map(() => (
-        <div class="marquee__track">
-          {names.map((n) => <span>{n}</span>)}
+    <div class="marquee press-lead__marquee">
+      {[0, 1].map((copy) => (
+        <div class="marquee__track" aria-hidden={copy ? "true" : undefined}>
+          {names.map(([n, url]) => <a href={url} target="_blank" rel="noopener noreferrer" tabindex={copy ? -1 : undefined}>{n}</a>)}
         </div>
       ))}
     </div>
@@ -81,18 +82,22 @@ const names = [...new Set(quotes.map((q) => q.publication))];
     --marquee-t: 60s;
   }
 
+  .press-lead__marquee a { color: inherit; transition: color 200ms; }
+  .press-lead__marquee a:hover { color: var(--vermilion-deep); }
+
   .press {
     padding-block: var(--space-24) var(--section-y);
   }
 
   .press__grid {
-    columns: 3 20rem;
-    column-gap: var(--space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-6);
+    align-items: start;
   }
 
   .press__card {
-    break-inside: avoid;
-    margin: 0 0 var(--space-6);
+    margin: 0;
     padding: var(--space-8);
     background: #151413;
     display: flex;

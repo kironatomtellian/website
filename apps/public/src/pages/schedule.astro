@@ -1,60 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { withBase } from "../lib/url";
-import { cityOf, continentOf, countryOf, groupRuns, runLabel, whatOf as what, withLineOf as withLine } from "../lib/concert";
+import { cityOf, groupRuns, runLabel, whatOf as what, withLineOf as withLine } from "../lib/concert";
 import { upcomingConcerts, pastConcerts } from "../lib/season";
 
-// The page shows the whole career at a glance, then the season in detail.
 const year = new Date().getFullYear();
 const played = pastConcerts.filter((c) => c.date.startsWith(String(year))).reverse();
-const all = [...pastConcerts, ...upcomingConcerts];
-const firstYear = Number(all.reduce((m, c) => (c.date < m ? c.date : m), all[0].date).slice(0, 4));
-const lastYear = Number(all.reduce((m, c) => (c.date > m ? c.date : m), all[0].date).slice(0, 4));
-const stats = [
-  { n: all.length, label: `concerts since ${firstYear}` },
-  { n: new Set(all.map((c) => c.venue)).size, label: "stages" },
-  { n: new Set(all.map(countryOf)).size, label: "countries" },
-  { n: new Set(all.map(continentOf)).size, label: "continents" },
-];
-
-// One column per year, one dot per concert: grey played, red still to come.
-const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => {
-  const y = String(firstYear + i);
-  const done = pastConcerts.filter((c) => c.date.startsWith(y)).length;
-  const coming = upcomingConcerts.filter((c) => c.date.startsWith(y)).length;
-  return { y, done, coming, total: done + coming, now: Number(y) === year };
-});
-
 ---
 
 <Layout title="Schedule · Kiron Atom Tellian">
   <section class="schedule container">
-    <h1 class="display-xxl schedule__title" data-split>Schedule</h1>
+    <h1 class="display-xl schedule__title" data-split>Major engagements coming up</h1>
+    <p class="schedule__intro" data-fade>A selection of major engagements coming up.</p>
 
-    <dl class="schedule__stats" data-stagger>
-      {stats.map((s) => (
-        <div>
-          <dt class="schedule__stat-n" data-count>{s.n}</dt>
-          <dd class="schedule__stat-l">{s.label}</dd>
-        </div>
-      ))}
-    </dl>
-
-    <div class="schedule__timeline" aria-label="Concerts per year" data-stagger>
-      {years.map((y) => (
-        <div class={`schedule__year-col ${y.now ? "is-now" : ""}`}>
-          <span class="schedule__year-n">{y.total}</span>
-          <div class="schedule__dots" aria-hidden="true">
-            {Array.from({ length: y.done }, () => <span class="schedule__dot" />)}
-            {Array.from({ length: y.coming }, () => <span class="schedule__dot schedule__dot--coming" />)}
-          </div>
-          <span class="mono schedule__year">{y.y}</span>
-        </div>
-      ))}
-    </div>
-    <p class="mono schedule__legend"><span>●</span> Played <span class="schedule__legend-coming">●</span> Coming up</p>
-
-    <h2 class="mono schedule__label schedule__label--coming">Coming up</h2>
     <ol class="schedule__rows" data-stagger>
       {groupRuns(upcomingConcerts).map((r) => (
         <li>
@@ -70,7 +28,7 @@ const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => {
 
     {played.length > 0 && (
       <>
-        <h2 class="mono schedule__label">Played in {year}</h2>
+        <h2 class="mono schedule__label">Selected concerts in {year}</h2>
         <ol class="schedule__rows" data-stagger>
           {groupRuns([...played].reverse()).map((r) => (
             <li>
@@ -96,109 +54,14 @@ const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => {
   }
 
   .schedule__title {
+    margin: 0 0 var(--space-6);
+    max-width: 16ch;
+  }
+
+  .schedule__intro {
     margin: 0 0 var(--space-12);
-  }
-
-  .schedule__stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 40%), 1fr));
-    gap: var(--space-8);
-    margin: 0 0 var(--space-12);
-  }
-
-  .schedule__stat-n {
-    font-family: var(--display);
-    font-size: clamp(3.5rem, 7vw, 7rem);
-    line-height: 0.9;
-  }
-
-  .schedule__stat-l {
-    margin: var(--space-2) 0 0;
     color: var(--muted);
-  }
-
-  .schedule__timeline {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: end;
-    padding: var(--space-8) 0 var(--space-4);
-    border-block: 1px solid var(--rule);
-  }
-
-  .schedule__year-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--muted);
-  }
-
-  .schedule__year-n {
-    font-family: var(--display);
-    font-size: 2rem;
-    line-height: 1;
-    color: var(--bone);
-  }
-
-  .schedule__year-col.is-now .schedule__year,
-  .schedule__year-col.is-now .schedule__year-n {
-    color: var(--vermilion);
-  }
-
-  /* Dots fill four to a row from the bottom, so each year reads as a bar. */
-  .schedule__dots {
-    display: grid;
-    grid-template-columns: repeat(4, 0.625rem);
-    gap: 0.3125rem;
-    direction: rtl;
-    transform: scaleY(-1);
-  }
-
-  /* Dots drop into place year by year. */
-  :global(.motion) .schedule__timeline .schedule__dot {
-    transform: scale(0);
-    transition: transform 600ms var(--ease-out-expo);
-    transition-delay: calc(var(--i, 0) * 80ms + 300ms);
-  }
-
-  :global(.motion) .schedule__timeline.is-in .schedule__dot {
-    transform: none;
-  }
-
-  .schedule__dot {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: 50%;
-    background: var(--muted);
-  }
-
-  .schedule__dot--coming,
-  .schedule__legend-coming {
-    background: var(--vermilion);
-  }
-
-  .schedule__legend-coming {
-    background: none;
-    color: var(--vermilion);
-  }
-
-  .schedule__year {
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-  }
-
-  .schedule__legend {
-    margin: 0.875rem 0 0;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .schedule__legend span + span {
-    margin-left: var(--space-4);
+    font-size: 1.125rem;
   }
 
   .schedule__label {
@@ -289,10 +152,5 @@ const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => {
     .schedule__date,
     .schedule__what { grid-column: 1 / -1; }
     .schedule__arrow { grid-row: 2; grid-column: 2; }
-    .schedule__timeline { gap: 0.25rem; }
-    .schedule__dots { grid-template-columns: repeat(2, 0.4375rem); gap: 0.1875rem; }
-    .schedule__dot { width: 0.4375rem; height: 0.4375rem; }
-    .schedule__year-n { font-size: 1.25rem; }
-    .schedule__year { font-size: 0.5625rem; }
   }
 </style>

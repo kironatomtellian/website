@@ -5,18 +5,21 @@ import "../styles/type.css";
 import "../styles/motion.css";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
+import Viewer from "../components/Viewer.astro";
 import { withBase } from "../lib/url";
 
 export interface Props {
   title: string;
   description?: string;
   bodyClass?: string;
+  footer?: boolean;
 }
 
 const {
   title,
   description = "Kiron Atom Tellian — Austrian pianist and composer.",
   bodyClass = "",
+  footer = true,
 } = Astro.props;
 ---
 
@@ -49,7 +52,8 @@ const {
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    {footer && <Footer />}
+    <Viewer />
     <script>
       import "../scripts/motion.ts";
     </script>

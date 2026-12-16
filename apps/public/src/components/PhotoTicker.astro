@@ -10,103 +10,52 @@ export interface Props {
   credit?: string;
 }
 const { photos, credit } = Astro.props;
-const doubled = [...photos, ...photos];
 ---
 
-<section class="photo-ticker bg-deep reveal" aria-label="Photo gallery preview">
-  <a class="photo-ticker__link" href={withBase("/gallery")} aria-label="Open gallery">
-    <div class="photo-ticker__viewport" data-ticker>
-      <ul class="photo-ticker__track" data-ticker-track>
-        {doubled.map((p, i) => (
-          <li class="photo-ticker__item" aria-hidden={i >= photos.length ? "true" : "false"}>
-            <img
-              src={withBase(p.src)}
-              alt={i >= photos.length ? "" : p.alt}
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-            />
-          </li>
-        ))}
-      </ul>
-    </div>
-  </a>
-  {credit && <p class="photo-ticker__credit small muted">{credit}</p>}
-  <p class="photo-ticker__cta">
-    <a class="link-quiet" href={withBase("/gallery")}>
-      All photos <span aria-hidden="true">→</span>
-    </a>
+<section class="photo-strip bg-deep reveal" aria-label="Photo gallery preview">
+  <ul class="photo-strip__track">
+    {photos.map((p) => (
+      <li>
+        <button class="photo-strip__item" type="button" data-view="home-photos" data-cursor="View" aria-label={`Open ${p.alt}`}>
+          <img src={withBase(p.src)} alt={p.alt} loading="lazy" decoding="async" draggable="false" />
+        </button>
+      </li>
+    ))}
+  </ul>
+  {credit && <p class="photo-strip__credit small muted">{credit}</p>}
+  <p class="photo-strip__cta">
+    <a class="link-quiet" href={withBase("/gallery")}>All photos <span aria-hidden="true">→</span></a>
   </p>
 </section>
 
 <style>
-  .photo-ticker {
-    padding-block: var(--section-y-tight);
-    overflow: hidden;
-  }
-
-  .photo-ticker__link {
-    display: block;
-    color: inherit;
-  }
-
-  .photo-ticker__viewport {
-    overflow: hidden;
-    width: 100%;
-    --speed: 60s;
-  }
-
-  .photo-ticker__track {
+  .photo-strip { padding-block: var(--section-y-tight); }
+  .photo-strip__track {
     display: flex;
     gap: var(--space-6);
-    width: max-content;
-    animation: ticker var(--speed) linear infinite;
-    will-change: transform;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-inline: var(--gutter);
+    justify-content: safe center;
   }
-
-  .photo-ticker__viewport:hover .photo-ticker__track,
-  .photo-ticker__viewport:focus-within .photo-ticker__track {
-    animation-play-state: paused;
-  }
-
-  .photo-ticker__item {
-    flex: 0 0 auto;
-    height: clamp(14rem, 26vh, 22rem);
+  .photo-strip__track li { flex: 0 0 auto; scroll-snap-align: center; }
+  .photo-strip__item {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    height: clamp(13rem, 26vh, 20rem);
     overflow: hidden;
   }
-
-  .photo-ticker__item img {
+  .photo-strip__item img {
+    display: block;
     height: 100%;
     width: auto;
-    object-fit: cover;
-    user-select: none;
+    max-width: none;
+    transition: transform 600ms var(--ease-out-expo);
   }
-
-  @keyframes ticker {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
-
-  .photo-ticker__credit {
-    text-align: center;
-    margin-top: var(--space-6);
-  }
-
-  .photo-ticker__cta {
-    text-align: center;
-    margin-top: var(--space-4);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .photo-ticker__track {
-      animation: none;
-      transform: none;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      max-width: 100%;
-    }
-    .photo-ticker__item {
-      scroll-snap-align: center;
-    }
-  }
+  .photo-strip__item:hover img { transform: scale(1.03); }
+  .photo-strip__credit { text-align: center; margin-top: var(--space-6); }
+  .photo-strip__cta { text-align: center; margin-top: var(--space-4); }
 </style>

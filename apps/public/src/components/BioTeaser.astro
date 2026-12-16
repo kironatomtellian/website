@@ -9,7 +9,7 @@ const { paragraphs, image = "/img/about-hero.jpg" } = Astro.props;
 ---
 
 <section class="bio-teaser container" id="bio-teaser" aria-labelledby="bio-teaser-h">
-  <div class="bio-teaser__media" data-wipe data-tilt>
+  <div class="bio-teaser__media" data-fade>
     <img src={withBase(image)} alt="Kiron Atom Tellian by a factory window" loading="lazy" decoding="async" />
   </div>
   <div class="bio-teaser__text">
@@ -31,15 +31,13 @@ const { paragraphs, image = "/img/about-hero.jpg" } = Astro.props;
   }
 
   .bio-teaser__media {
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
+    align-self: center;
   }
 
   .bio-teaser__media img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 30% 30%;
+    height: auto;
+    display: block;
     filter: grayscale(1);
   }
 

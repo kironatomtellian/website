@@ -6,11 +6,10 @@ export interface Props {
   concerts: Concert[];
   /** Concerts already played, oldest first. Shown above a "Now" line so the board never looks empty. */
   recent?: Concert[];
-  total: number;
   title?: string;
   intro?: string;
 }
-const { concerts, recent = [], total, title = "Season", intro } = Astro.props;
+const { concerts, recent = [], title = "Season", intro } = Astro.props;
 
 const pastRows = groupRuns(recent);
 const rows = groupRuns(concerts);
@@ -54,7 +53,7 @@ const rows = groupRuns(concerts);
     ))}
   </ol>
 
-  <a class="link-line season__all" href={withBase("/schedule")}>Full season · {total} dates →</a>
+  <a class="link-line season__all" href={withBase("/schedule")}>Schedule →</a>
 </section>
 
 <style>

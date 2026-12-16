@@ -128,26 +128,9 @@ function initProgress() {
   window.addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
 }
 
-/** The nav slides away while reading down and comes back on the way up. */
-function initNavHide() {
-  const nav = document.querySelector<HTMLElement>("[data-nav]");
-  if (!nav) return;
-  let last = window.scrollY;
-  window.addEventListener(
-    "scroll",
-    () => {
-      const y = window.scrollY;
-      const open = nav.getAttribute("data-open") === "true";
-      nav.classList.toggle("is-hidden", !open && y > 400 && y > last + 4);
-      if (y < last - 4) nav.classList.remove("is-hidden");
-      last = y;
-    },
-    { passive: true },
-  );
-}
-
 function initCursor() {
   if (!finePointer) return;
+  document.documentElement.classList.add("has-cursor");
   const dot = document.querySelector<HTMLElement>("[data-cursor-dot]");
   if (!dot) return;
   const label = dot.querySelector("span")!;
@@ -161,8 +144,8 @@ function initCursor() {
   });
   document.addEventListener("pointerleave", () => dot.classList.remove("is-on"));
   const loop = () => {
-    cx += (x - cx) * 0.18;
-    cy += (y - cy) * 0.18;
+    cx += (x - cx) * (reduce ? 1 : 0.35);
+    cy += (y - cy) * (reduce ? 1 : 0.35);
     dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
     requestAnimationFrame(loop);
   };
@@ -200,6 +183,8 @@ function initTilt() {
   });
 }
 
+initCursor();
+
 if (reduce) {
   document.querySelectorAll("[data-count]").forEach((el) => el.classList.add("is-in"));
   document.querySelectorAll(".reveal, .reveal-stagger").forEach((el) => el.classList.add("is-visible"));
@@ -207,8 +192,6 @@ if (reduce) {
   initReveals();
   initParallax();
   initProgress();
-  initNavHide();
-  initCursor();
   initMagnets();
   initTilt();
 }
