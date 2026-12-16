@@ -1,0 +1,36 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { withBase } from "../lib/url";
+import data from "../data/contact.json";
+---
+
+<Layout title="Imprint · Kiron Atom Tellian" bodyClass="bg-bone">
+  <div class="legal container">
+    <h1 class="display-xxl legal__title" data-split>Imprint</h1>
+    {data.imprintSections.map((s) => (
+      <section class="legal__section" data-fade>
+        <h2 class="mono legal__h">{s.heading}</h2>
+        {s.body.map((p) => <p>{p}</p>)}
+      </section>
+    ))}
+    <a class="link-line legal__back" href={withBase("/contact")}>Contact →</a>
+  </div>
+</Layout>
+
+<style>
+  .legal {
+    padding-top: calc(var(--nav-h) + var(--space-24));
+    padding-bottom: var(--space-24);
+    max-width: 48rem;
+  }
+  .legal__title { margin: 0 0 var(--space-16); }
+  .legal__section { margin-bottom: var(--space-12); }
+  .legal__h {
+    margin: 0 0 var(--space-4);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bone-muted, var(--muted));
+  }
+  .legal__section p { margin: 0 0 var(--space-4); line-height: 1.65; }
+</style>

@@ -25,10 +25,7 @@ import data from "../data/contact.json";
         ))}
       </div>
       <a class="link-line contact__presenters" href={withBase("/presenters")}>Biographies and photos for presenters →</a>
-      <div class="contact__imprint" id="imprint" data-fade>
-        <p class="mono contact__label contact__label--muted">Imprint</p>
-        <p>{data.imprint}</p>
-      </div>
+      <p class="contact__imprint" data-fade><a href={withBase("/imprint")}>Imprint</a></p>
     </div>
   </section>
 </Layout>

@@ -1,36 +1,5 @@
 [
   {
-    "date": "2027-01-09",
-    "displayDate": "January 9, 2027",
-    "city": "Cartagena",
-    "venue": "Cartagena Festival de Música, Colombia",
-    "programme": "To be announced",
-    "ticketsUrl": "https://cartagenamusicfestival.com/artistas/kiron-atom-tellian/?lang=en",
-    "type": "recital",
-    "orchestra": null,
-    "conductor": null,
-    "chamberPartners": [],
-    "notes": null
-  },
-  {
-    "date": "2027-01-10",
-    "displayDate": "January 10, 2027",
-    "city": "Cartagena",
-    "venue": "Cartagena Festival de Música, Colombia",
-    "programme": "To be announced",
-    "ticketsUrl": "https://cartagenamusicfestival.com/artistas/kiron-atom-tellian/?lang=en",
-    "type": "chamber",
-    "orchestra": null,
-    "conductor": null,
-    "chamberPartners": [
-      {
-        "name": "Santiago Cañón",
-        "instrument": "cello"
-      }
-    ],
-    "notes": null
-  },
-  {
     "date": "2027-04-01",
     "displayDate": "April 1, 2027",
     "city": "Lyon",
@@ -139,7 +108,7 @@
     "displayDate": "June 4, 2027",
     "city": "Walpersdorf",
     "venue": "Kultur im Schloss Walpersdorf, Austria",
-    "programme": "To be announced",
+    "programme": "To be Announced",
     "ticketsUrl": null,
     "type": "recital",
     "orchestra": null,
@@ -150,9 +119,9 @@
   {
     "date": "2027-06-19",
     "displayDate": "June 19, 2027",
-    "city": "Prein an der Rax",
+    "city": "Herrmannswörth",
     "venue": "Konzerte Herrmannswörth, Austria",
-    "programme": "To be announced",
+    "programme": "TBA",
     "ticketsUrl": null,
     "type": "recital",
     "orchestra": null,
