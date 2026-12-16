@@ -15,6 +15,8 @@ export interface Concert {
   conductor?: string | null;
   chamberPartners?: ChamberPartner[] | null;
   notes?: string | null;
+  /** Set by the CMS once upcoming concerts have been dragged into an order. */
+  order?: number;
 }
 
 export function ensembleLabel(c: Concert): string | null {
@@ -117,7 +119,7 @@ export function splitByDate(
     return true;
   });
   return {
-    upcoming: unique.filter((c) => c.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
+    upcoming: inSiteOrder(unique.filter((c) => c.date >= today)),
     past: unique.filter((c) => c.date < today).sort((a, b) => b.date.localeCompare(a.date)),
   };
 }
@@ -170,4 +172,10 @@ export function whatOf(c: Concert): string {
 /** Second line of a concert row: who with, else the hall. */
 export function withLineOf(c: Concert): string {
   return c.programme === "To be announced" ? hallOf(c) : ensembleLabel(c) ?? hallOf(c);
+}
+
+/** The order set in the CMS when every concert has one, otherwise by date. */
+function inSiteOrder(list: Concert[]): Concert[] {
+  const manual = list.length > 0 && list.every((c) => typeof c.order === "number");
+  return list.sort((a, b) => (manual ? a.order! - b.order! : a.date.localeCompare(b.date)));
 }
