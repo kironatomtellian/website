@@ -1,13 +1,12 @@
 import { defineConfig } from "astro/config";
 
-// To switch to the custom domain kironatomtellian.com:
-//   1. Drop a file at apps/public/public/CNAME containing: kironatomtellian.com
-//   2. Change `site` below to "https://kironatomtellian.com" and `base` to "/"
-//   3. Point your DNS A records at GitHub Pages (185.199.108.153 / .154 / .155 / .156)
+// Builds for kironatomtellian.com. The GitHub Pages copy (built in GitHub Actions)
+// keeps its old address under /website.
+const pages = Boolean(process.env.GITHUB_ACTIONS);
 export default defineConfig({
   output: "static",
-  site: "https://kironatomtellian.github.io",
-  base: "/website",
+  site: pages ? "https://kironatomtellian.github.io" : "https://kironatomtellian.com",
+  base: pages ? "/website" : "/",
   trailingSlash: "never",
   build: {
     inlineStylesheets: "always",
