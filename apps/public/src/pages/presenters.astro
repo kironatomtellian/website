@@ -2,6 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import { withBase } from "../lib/url";
 import data from "../data/presenters.json";
+import { recitalProgrammes } from "../lib/season";
+
+const seasons = [
+  { id: "kit-prog", label: "Recital programmes 26/27", items: recitalProgrammes("2026-08-01", "2027-07-31") },
+  { id: "kit-prog-prev", label: "Recital programmes 25/26", items: recitalProgrammes("2025-08-01", "2026-07-31") },
+];
 ---
 
 <Layout title="For presenters · Kiron Atom Tellian" bodyClass="bg-bone">
@@ -41,16 +47,18 @@ import data from "../data/presenters.json";
       </div>
     </section>
 
-    <section class="kit__section" aria-labelledby="kit-prog">
-      <h2 id="kit-prog" class="display-l kit__h">Programmes 26/27</h2>
-      <dl class="kit__prog">
-        {data.programmes.map((p) => (
-          <div>
-            <dt class="kit__prog-title">{p.title}</dt>
-          </div>
-        ))}
-      </dl>
-    </section>
+    {seasons.map((season) => (
+      <section class="kit__section" aria-labelledby={season.id}>
+        <h2 id={season.id} class="display-l kit__h">{season.label}</h2>
+        <dl class="kit__prog">
+          {season.items.map((title) => (
+            <div>
+              <dt class="kit__prog-title">{title}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
   </div>
 </Layout>
 
