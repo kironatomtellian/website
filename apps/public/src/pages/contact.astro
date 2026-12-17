@@ -11,21 +11,28 @@ import data from "../data/contact.json";
       <img src={withBase(data.image)} alt={data.imageAlt} />
     </div>
     <div class="contact__body">
-      <p class="mono contact__label" data-fade>{data.label}</p>
-      <h1 class="contact__title" data-split>{data.agency}</h1>
-      <div data-stagger>
+      <header class="contact__head">
+        <p class="mono contact__label" data-fade>{data.label}</p>
+        <h1 class="contact__title" data-split>{data.agency}</h1>
+      </header>
+      <div class="contact__people" data-stagger>
         {data.people.map((p) => (
           <div class="contact__person">
             <span class="contact__name">{p.name}</span>
-            <a class="contact__mail" href={`mailto:${p.email}`}>{p.email}</a>
-            <span class="mono contact__tel">
-              <a href={`tel:${p.phone.replace(/\s/g, "")}`}>T {p.phone}</a> · <a href={`tel:${p.mobile.replace(/\s/g, "")}`}>M {p.mobile}</a>
-            </span>
+            <div class="contact__details">
+              <a class="contact__mail" href={`mailto:${p.email}`}>{p.email}</a>
+              <span class="mono contact__tel">
+                <a href={`tel:${p.phone.replace(/\s/g, "")}`}>T {p.phone}</a>
+                <a href={`tel:${p.mobile.replace(/\s/g, "")}`}>M {p.mobile}</a>
+              </span>
+            </div>
           </div>
         ))}
       </div>
-      <a class="link-line contact__presenters" href={withBase("/presenters")}>Biographies and photos for presenters →</a>
-      <p class="contact__imprint"><a href={withBase("/imprint")}>Imprint</a></p>
+      <div class="contact__foot">
+        <a class="link-line contact__presenters" href={withBase("/presenters")}>Biographies and photos for <span class="contact__nowrap">presenters →</span></a>
+        <a class="contact__imprint" href={withBase("/imprint")}>Imprint</a>
+      </div>
     </div>
   </section>
 </Layout>
@@ -37,27 +44,33 @@ import data from "../data/contact.json";
     min-height: 100svh;
   }
 
+  /* Photo and text start on the same line below the nav and share one bottom margin. */
   .contact__media {
-    position: relative;
-    overflow: hidden;
-    min-height: 34rem;
+    display: flex;
+    padding: calc(var(--nav-h) + var(--space-12)) var(--space-8) var(--space-12) var(--gutter);
   }
 
   .contact__media img {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    max-height: calc(100svh - var(--nav-h) - var(--space-24));
     object-fit: contain;
-    object-position: center bottom;
+    object-position: left top;
+    align-self: flex-start;
     filter: grayscale(1);
   }
 
   .contact__body {
     display: flex;
     flex-direction: column;
-    padding: calc(var(--nav-h) + var(--space-12)) var(--gutter) var(--space-12);
+    padding: calc(var(--nav-h) + var(--space-12)) var(--gutter) var(--space-12) var(--space-8);
+  }
+
+  .contact__head {
+    display: grid;
     gap: var(--space-4);
+    margin-bottom: var(--space-12);
   }
 
   .contact__label {
@@ -68,36 +81,45 @@ import data from "../data/contact.json";
     color: var(--vermilion);
   }
 
-  .contact__label--muted {
-    color: var(--muted);
-  }
-
   .contact__title {
-    margin: 0 0 var(--space-4);
+    margin: 0;
     font-family: var(--display);
     font-weight: 400;
-    font-size: clamp(3.5rem, 7vw, 7rem);
-    line-height: 0.9;
+    font-size: clamp(3rem, 5.4vw, 5.5rem);
+    line-height: 0.92;
     letter-spacing: -0.03em;
   }
 
+  .contact__people {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Name on the left, how to reach them on the right: one aligned table. */
   .contact__person {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: var(--space-6);
+    align-items: start;
     padding-block: var(--space-6);
     border-top: 1px solid var(--rule);
   }
 
   .contact__name {
     font-family: var(--display);
-    font-size: clamp(2.5rem, 4.4vw, 4rem);
+    font-size: clamp(2rem, 2.9vw, 2.75rem);
     line-height: 1;
   }
 
+  .contact__details {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    padding-top: 0.2rem;
+  }
+
   .contact__mail {
-    align-self: flex-start;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
     background: linear-gradient(var(--vermilion), var(--vermilion)) left bottom / 100% 1px no-repeat;
     transition: background-size 500ms var(--ease-out-expo), color 200ms;
   }
@@ -108,32 +130,46 @@ import data from "../data/contact.json";
   }
 
   .contact__tel {
-    font-size: 0.875rem;
+    display: grid;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
     color: var(--muted);
   }
 
-  .contact__presenters {
-    align-self: flex-start;
-    margin-top: var(--space-4);
+  .contact__tel a:hover {
+    color: var(--ink);
+  }
+
+  .contact__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    margin-top: auto;
+    padding-top: var(--space-12);
+  }
+
+  .contact__nowrap {
+    white-space: nowrap;
   }
 
   .contact__imprint {
-    margin-top: var(--space-8);
-    max-width: 36rem;
     font-size: 0.875rem;
-    line-height: 1.6;
     color: var(--muted);
   }
 
-  .contact__imprint p {
-    margin: var(--space-2) 0 0;
+  .contact__imprint:hover {
+    color: var(--ink);
   }
 
   @media (max-width: 900px) {
-    .contact { grid-template-columns: 1fr; }
-    .contact { min-height: 0; }
-    .contact__media { min-height: 0; padding-top: var(--nav-h); }
-    .contact__media img { position: static; display: block; height: auto; }
-    .contact__body { padding-top: var(--space-16); }
+    .contact { grid-template-columns: 1fr; min-height: 0; }
+    .contact__media { padding: var(--nav-h) 0 0; }
+    .contact__media img { max-height: none; }
+    .contact__body { padding: var(--space-12) var(--gutter) var(--space-12); }
+    .contact__head { margin-bottom: var(--space-8); }
+    .contact__person { grid-template-columns: 1fr; gap: var(--space-3); }
+    .contact__foot { padding-top: var(--space-8); }
   }
 </style>

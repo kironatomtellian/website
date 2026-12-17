@@ -8,9 +8,8 @@ export interface Props {
   recent?: Concert[];
   title?: string;
   intro?: string;
-  eyebrow?: string;
 }
-const { concerts, recent = [], title = "Season", intro, eyebrow } = Astro.props;
+const { concerts, recent = [], title = "Season", intro } = Astro.props;
 
 const pastRows = groupRuns(recent);
 const rows = groupRuns(concerts);
@@ -18,7 +17,6 @@ const rows = groupRuns(concerts);
 
 <section class="season container" aria-labelledby="season-title">
   <div class="season__head">
-    {eyebrow && <p class="eyebrow muted" data-fade>{eyebrow}</p>}
     <h2 id="season-title" class="display-xl season__title" data-split set:html={title} />
     {intro && <p class="season__intro" data-fade>{intro}</p>}
   </div>
@@ -79,6 +77,7 @@ const rows = groupRuns(concerts);
 
   .season__title {
     margin: 0;
+    font-size: clamp(2.25rem, 4.6vw, 4.5rem);
   }
 
   .season__title :global(em) {

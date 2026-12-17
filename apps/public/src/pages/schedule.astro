@@ -10,8 +10,7 @@ const played = pastConcerts.filter((c) => c.date.startsWith(String(year))).rever
 
 <Layout title="Schedule · Kiron Atom Tellian">
   <section class="schedule container">
-    <p class="eyebrow muted" style="margin:0 0 var(--space-4)" data-fade>A selection</p>
-    <h1 class="display-xl schedule__title" data-split>Engagements</h1>
+    <h1 class="display-xl schedule__title" data-split>Selected concerts coming up</h1>
 
     <ol class="schedule__rows" data-stagger>
       {groupRuns(upcomingConcerts).map((r) => (
@@ -55,7 +54,8 @@ const played = pastConcerts.filter((c) => c.date.startsWith(String(year))).rever
 
   .schedule__title {
     margin: 0 0 var(--space-6);
-    max-width: 16ch;
+    max-width: 24ch;
+    font-size: clamp(2.25rem, 4.6vw, 4.5rem);
   }
 
   .schedule__intro {
