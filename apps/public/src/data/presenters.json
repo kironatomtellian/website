@@ -12,9 +12,9 @@
   ],
   "fullBioPath": "/about",
   "photos": [
-    { "src": "/img/hero-4_vor_dem_klavier.jpg", "alt": "At the piano, arms spread across the keyboard", "label": "Black and white" },
-    { "src": "/img/secondary-2_auf_klaviatur_liegend.jpg", "alt": "Leaning over the keyboard", "label": "Black and white" },
-    { "src": "/img/tertiary-10_vor_der_wand.jpg", "alt": "Standing before a fresco wall", "label": "Colour" }
+    { "src": "/img/hero-4_vor_dem_klavier.jpg", "full": "/files/photos/hero-4_vor_dem_klavier.jpg", "alt": "At the piano, arms spread across the keyboard", "label": "Black and white" },
+    { "src": "/img/secondary-2_auf_klaviatur_liegend.jpg", "full": "/files/photos/secondary-2_auf_klaviatur_liegend.jpg", "alt": "Leaning over the keyboard", "label": "Black and white" },
+    { "src": "/img/tertiary-10_vor_der_wand.jpg", "full": "/files/photos/tertiary-10_vor_der_wand.jpg", "alt": "Standing before a fresco wall", "label": "Colour" }
   ],
   "photoCredit": "Shervin Lainez",
   "programmes": [

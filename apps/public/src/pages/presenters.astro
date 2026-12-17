@@ -39,7 +39,7 @@ const seasons = [
       <div class="kit__photos" data-stagger>
         {data.photos.map((p) => (
           <figure>
-            <a href={withBase(p.src)} download aria-label={`Download photo: ${p.label}`}>
+            <a href={withBase(p.full ?? p.src)} download aria-label={`Download photo: ${p.label}`}>
               <img src={withBase(p.src)} alt={p.alt} loading="lazy" decoding="async" />
             </a>
           </figure>
