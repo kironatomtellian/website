@@ -1,0 +1,245 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { withBase } from "../lib/url";
+import data from "../data/presenters.json";
+import { recitalProgrammes } from "../lib/season";
+
+const seasons = [
+  { id: "kit-prog", label: "Recital programmes 26/27", items: recitalProgrammes("2026-08-01", "2027-07-31") },
+  { id: "kit-prog-prev", label: "Recital programmes 25/26", items: recitalProgrammes("2025-08-01", "2026-07-31") },
+];
+---
+
+<Layout title="For presenters · Kiron Atom Tellian" bodyClass="bg-bone">
+  <div class="kit container">
+    <div class="kit__head">
+      <h1 class="display-xxl kit__title" data-split>For <em>presenters</em></h1>
+    </div>
+
+    <section class="kit__section" aria-labelledby="kit-bios">
+      <h2 id="kit-bios" class="display-l kit__h">Biographies</h2>
+      <div class="kit__cards" data-stagger>
+        {data.bios.map((b, i) => (
+          <div class="kit__card">
+            <div class="kit__bio" id={`bio-${i}`}>
+              {b.text.split("\n\n").map((p) => <p>{p}</p>)}
+            </div>
+            <button class="pill kit__copy" type="button" data-copy={`bio-${i}`}>Copy text</button>
+          </div>
+        ))}
+        <div class="kit__card">
+          <p>The full biography with competition history and studies, as on the biography page.</p>
+          <a class="pill pill--solid kit__copy" href={withBase(data.fullBioPath)}>Read and copy →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="kit__section" aria-labelledby="kit-photos">
+      <h2 id="kit-photos" class="display-l kit__h">Photos</h2>
+      <div class="kit__photos" data-stagger>
+        {data.photos.map((p) => (
+          <figure>
+            <a href={withBase(p.full ?? p.src)} download aria-label={`Download photo: ${p.label}`}>
+              <img src={withBase(p.src)} alt={p.alt} loading="lazy" decoding="async" />
+            </a>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    {seasons.map((season) => (
+      <section class="kit__section" aria-labelledby={season.id}>
+        <h2 id={season.id} class="display-l kit__h">{season.label}</h2>
+        <dl class="kit__prog">
+          {season.items.map((title) => (
+            <div>
+              <dt class="kit__prog-title">{title}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const el = document.getElementById(btn.dataset.copy!);
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.innerText.trim());
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = "Copy text"), 1800);
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+    });
+  });
+</script>
+
+<style>
+  :global(body.bg-bone) {
+    background: var(--bone);
+    color: var(--bone-ink);
+  }
+
+  .kit {
+    padding-block: calc(var(--nav-h) + var(--space-16)) var(--section-y);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+
+  .kit__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .kit__title {
+    margin: 0;
+  }
+
+  .kit__title em {
+    font-style: italic;
+  }
+
+  .kit__intro {
+    max-width: 26rem;
+    margin: 0;
+    font-size: 1.125rem;
+    color: #3d3933;
+  }
+
+  .kit__section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    padding-top: var(--space-10, 2.5rem);
+    border-top: 1px solid var(--bone-rule);
+  }
+
+  .kit__h,
+  .kit__side {
+    flex: 1 1 16rem;
+    margin: 0;
+  }
+
+  .kit__side p {
+    color: #3d3933;
+  }
+
+  .kit__cards,
+  .kit__photos,
+  .kit__prog {
+    flex: 999 1 40rem;
+    min-width: 0;
+  }
+
+  .kit__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-6);
+  }
+
+  .kit__card {
+    background: #fff;
+    padding: var(--space-8) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    outline: 1px solid transparent;
+    transition: outline-color 300ms, box-shadow 400ms var(--ease-out-expo);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .motion .kit__card:hover,
+  .kit__card:hover {
+    outline-color: var(--vermilion-deep);
+    box-shadow: 0 14px 32px rgba(11, 11, 11, 0.10);
+  }
+
+  .kit__card p {
+    margin: 0;
+  }
+
+  .kit__bio {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+  }
+
+  .kit__label {
+    color: var(--bone-muted);
+  }
+
+  .kit__copy {
+    margin-top: auto;
+    align-self: flex-start;
+    border-color: var(--bone-rule);
+  }
+
+  .kit__photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .kit__photos figure {
+    margin: 0;
+  }
+
+  .kit__photos a {
+    display: block;
+    overflow: hidden;
+    outline: 2px solid transparent;
+    transition: outline-color 300ms;
+  }
+
+  .kit__photos a:hover,
+  .kit__photos a:focus-visible {
+    outline-color: var(--vermilion-deep);
+  }
+
+  .kit__photos img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out-expo);
+  }
+
+  .kit__photos a:hover img {
+    transform: scale(1.04);
+  }
+
+  .kit__prog {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--bone-rule);
+  }
+
+  .kit__prog div {
+    padding: var(--space-6) var(--space-6) var(--space-6) 0;
+    border-bottom: 1px solid var(--bone-rule);
+  }
+
+  .kit__prog div {
+    transition: background 300ms, box-shadow 300ms;
+    padding-left: var(--space-4);
+  }
+
+  .kit__prog div:hover {
+    background: #fff;
+    box-shadow: inset 2px 0 0 var(--vermilion-deep);
+  }
+
+  .kit__prog-title {
+    font-size: 1.125rem;
+  }
+</style>

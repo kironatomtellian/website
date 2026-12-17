@@ -30,6 +30,8 @@ const { quotes } = Astro.props;
       ))}
     </div>
 
+    <div class="press-cycle__controls">
+    <button type="button" class="press-cycle__chev" data-press-step="-1" aria-label="Previous quote"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="press-cycle__dots" role="tablist" aria-label="Press quote selector" data-press-dots>
       {quotes.map((_, i) => (
         <button
@@ -42,56 +44,47 @@ const { quotes } = Astro.props;
         ></button>
       ))}
     </div>
+    <button type="button" class="press-cycle__chev" data-press-step="1" aria-label="Next quote"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 4 8 8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
   </div>
 </section>
 
 <style>
   .press-cycle {
-    padding: var(--space-24) var(--gutter) var(--space-16);
+    padding-block: var(--section-y) var(--section-y-tight);
     text-align: center;
   }
 
-  @media (max-width: 768px) {
-    .press-cycle {
-      padding: var(--space-20) var(--gutter);
-    }
-    .press-cycle__text {
-      font-size: 1.5rem;
-    }
-  }
-
+  /* All quotes share one grid cell: the box is always as tall as the longest. */
   .press-cycle__inner {
-    position: relative;
     display: grid;
-    grid-template-columns: 1fr;
   }
 
   .press-cycle__quote {
-    grid-column: 1;
-    grid-row: 1;
+    grid-area: 1 / 1;
+    align-self: center;
     margin: 0;
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 1200ms var(--ease-in-out),
-                transform 1200ms var(--ease-out-expo);
-    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 250ms var(--ease-in-out), visibility 0s linear 250ms;
   }
 
   .press-cycle__quote.is-active {
     opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
+    visibility: visible;
+    transition: opacity 450ms var(--ease-in-out) 260ms;
   }
 
   .press-cycle__pub {
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
     display: inline-block;
   }
 
   .press-cycle__text {
-    max-width: 44ch;
+    max-width: min(100%, 68rem);
+    text-wrap: balance;
     margin-inline: auto;
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
     position: relative;
   }
 
@@ -102,10 +95,10 @@ const { quotes } = Astro.props;
   .press-cycle__mark {
     color: var(--accent-soft);
     font-style: italic;
-    font-size: 1.05em;
+    font-size: 1.2em;
     line-height: 1;
     vertical-align: -0.05em;
-    margin-right: 0.12em;
+    margin-right: 0.15em;
   }
 
   .press-cycle__mark--end {
@@ -117,12 +110,32 @@ const { quotes } = Astro.props;
     font-style: italic;
   }
 
+  .press-cycle__controls {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--space-8);
+  }
+
   .press-cycle__dots {
     display: flex;
     gap: var(--space-3);
-    justify-content: center;
-    margin-top: var(--space-4);
   }
+
+  .press-cycle__chev {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: inherit;
+    transition: color 200ms;
+  }
+  .press-cycle__chev svg { width: 1.25rem; height: 1.25rem; }
+  .press-cycle__chev:hover { color: var(--vermilion); }
 
   .press-cycle__dot {
     width: 8px;
@@ -148,37 +161,6 @@ const { quotes } = Astro.props;
       max-width: none;
     }
   }
-
-  @media (min-width: 1100px) {
-    .press-cycle__inner {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-10) var(--space-16);
-      max-width: 1280px;
-      margin-inline: auto;
-      text-align: center;
-    }
-    .press-cycle__quote {
-      grid-column: auto;
-      grid-row: auto;
-      opacity: 1;
-      transform: none;
-      pointer-events: auto;
-    }
-    .press-cycle__text {
-      max-width: none;
-    }
-    .press-cycle__dots {
-      display: none;
-    }
-  }
-
-  @media (min-width: 1600px) {
-    .press-cycle__inner {
-      grid-template-columns: repeat(4, 1fr);
-      max-width: 1700px;
-      gap: var(--space-12);
-    }
-  }
 </style>
 
 <script>
@@ -193,7 +175,6 @@ const { quotes } = Astro.props;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let idx = 0;
     let timer: number | null = null;
-    let paused = false;
     const INTERVAL = 9000;
 
     const show = (i: number) => {
@@ -211,7 +192,7 @@ const { quotes } = Astro.props;
     const next = () => show(idx + 1);
 
     const start = () => {
-      if (reduce || paused || timer !== null) return;
+      if (reduce || timer !== null) return;
       timer = window.setInterval(next, INTERVAL);
     };
 
@@ -230,10 +211,13 @@ const { quotes } = Astro.props;
       });
     });
 
-    root.addEventListener("mouseenter", () => { paused = true; stop(); });
-    root.addEventListener("mouseleave", () => { paused = false; start(); });
-    root.addEventListener("focusin", () => { paused = true; stop(); });
-    root.addEventListener("focusout", () => { paused = false; start(); });
+    document.querySelectorAll<HTMLButtonElement>("[data-press-step]").forEach((b) => {
+      b.addEventListener("click", () => {
+        show(idx + Number(b.dataset.pressStep));
+        stop();
+        start();
+      });
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stop(); else start();

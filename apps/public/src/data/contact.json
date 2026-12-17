@@ -1,0 +1,48 @@
+{
+  "label": "General management",
+  "agency": "HarrisonParrott GmbH",
+  "people": [
+    {
+      "name": "Sabine Frank",
+      "email": "sabine.frank@harrisonparrott.de",
+      "phone": "+49 89 679710455",
+      "mobile": "+49 172 8977992"
+    },
+    {
+      "name": "Sofie Grimm",
+      "email": "sofie.grimm@harrisonparrott.de",
+      "phone": "+49 679710432",
+      "mobile": "+49 1512 2123539"
+    }
+  ],
+  "image": "/img/tertiary-10_vor_der_wand.jpg",
+  "imageAlt": "Kiron Atom Tellian standing against a wall.",
+  "youtube": "https://www.youtube.com/channel/UCgh0E-zCipS0smDr9FKus6g",
+  "imprintSections": [
+    {
+      "heading": "Imprint",
+      "body": [
+        "Responsible for the content of this web site: Kiron Atom Tellian",
+        "Address: Vienna, Austria"
+      ]
+    },
+    {
+      "heading": "Copyright",
+      "body": [
+        "The creator and copyright holder for the whole web site (layout, photos, videos, audio recordings, graphics…) is Kiron Atom Tellian.",
+        "No copying or distribution without permission is allowed. I am no lawyer, but it should be clear what I mean by that. If it is not, please contact me."
+      ]
+    },
+    {
+      "heading": "EU General Data Protection Regulation (GDPR) Statement",
+      "body": [
+        "I am not collecting any data or processing any data about you.",
+        "My web site does not use any cookies. It also does not use any external tools to analyze the data sent by your browser.",
+        "If you access my web site, your browser most likely sends some data to my server unless you explicitly prohibit this in your browser settings. Among the data sent by your browser might be your current IP address, the type of browser used, the web site you visited before, your system configuration and date plus time. These data will be saved in the log file of my Apache web server (combined log format). The IP address sent is anonymized before it is written to the log file. For this purpose the last 8 bits of an IPv4 address or the last 64 bits of an IPv6 address are deleted. Meaning there is no record on my server from which IP address you accessed it.",
+        "All resources, including images or fonts, are stored locally on my server and sent from there. No third party servers are accessed for this purpose. External logging of your access to my server is thus made impossible.",
+        "If you click on one of the social media links to Facebook or YouTube these companies, as far as I know, log your access.",
+        "The same happens if you play an embedded or linked video from YouTube. Before playing a video no data is sent to YouTube. The log provided by YouTube is available to me in an anonymized form."
+      ]
+    }
+  ]
+}

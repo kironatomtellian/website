@@ -1,71 +1,159 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import PageHero from "../components/PageHero.astro";
-import PressQuote from "../components/PressQuote.astro";
 import { withBase } from "../lib/url";
 import data from "../data/press.json";
+
+const lead = data.lead;
+const [before, after] = lead.emphasis ? lead.quote.split(lead.emphasis) : [lead.quote, ""];
+const quotes = data.quotes;
+// Same layout as the gallery: three columns, each card goes into the shortest.
+const cols: { q: (typeof quotes)[number]; i: number }[][] = [[], [], []];
+const heights = [0, 0, 0];
+quotes.forEach((q, i) => {
+  const c = heights.indexOf(Math.min(...heights));
+  cols[c].push({ q, i });
+  heights[c] += q.quote.length + 170;
+});
+// One ticker entry per publication that has an article online, linking to the newest.
+const names = [...new Map(quotes.filter((q) => q.url).reverse().map((q) => [q.publication, q.url!])).entries()].reverse();
 ---
 
-<Layout title="Press · Kiron Atom Tellian">
-  <PageHero
-    title={data.hero.title}
-    eyebrow={data.hero.eyebrow}
-    image={data.hero.image}
-    imageAlt={data.hero.imageAlt}
-    imagePosition="22% 22%"
-  />
+<Layout title="Press · Kiron Atom Tellian" bodyClass="nav-solid">
+  <section class="press-lead bg-bone">
+    <div class="container">
+      <p class="mono press-lead__src" data-fade>Press · {lead.publication} · {lead.date}</p>
+      <h1 class="press-lead__quote" data-split>
+        “{before}{lead.emphasis && <em>{lead.emphasis}</em>}{after}”
+      </h1>
+    </div>
+    <div class="marquee press-lead__marquee">
+      {[0, 1].map((copy) => (
+        <div class="marquee__track" aria-hidden={copy ? "true" : undefined}>
+          {names.map(([n, url]) => <a href={url} target="_blank" rel="noopener noreferrer" tabindex={copy ? -1 : undefined}>{n}</a>)}
+        </div>
+      ))}
+    </div>
+  </section>
 
   <section class="press container">
     <div class="press__grid">
-      {data.quotes.map((q) => (
-        <PressQuote
-          publication={q.publication}
-          byline={q.byline}
-          quote={q.quote}
-          date={q.date}
-          url={q.url}
-          align="left"
-        />
+      {cols.map((col) => (
+        <div class="press__col">
+          {col.map(({ q, i }) => (
+            <figure class="press__card" data-fade style={`order: ${i}`}>
+              <blockquote>“{q.quote}”</blockquote>
+              <figcaption class="mono">
+                {q.url ? <a href={q.url} target="_blank" rel="noopener noreferrer">{q.publication} ↗</a> : q.publication}
+                {q.byline && <> · {q.byline}</>} · {q.date}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       ))}
     </div>
-
-    <p class="press__cta reveal">
-      <a class="link-quiet" href={withBase("/about")}>
-        Read the biography <span aria-hidden="true">→</span>
-      </a>
-    </p>
+    <a class="link-line press__more" href={withBase("/about")}>Read the biography →</a>
   </section>
 </Layout>
 
 <style>
+  .press-lead {
+    padding: calc(var(--nav-h) + var(--space-24)) 0 0;
+    overflow: hidden;
+  }
+
+  .press-lead__src {
+    margin: 0 0 var(--space-8);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bone-muted);
+  }
+
+  .press-lead__quote {
+    margin: 0;
+    max-width: 18ch;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.75rem, 7vw, 7rem);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+  }
+
+  .press-lead__quote em {
+    color: var(--vermilion-deep);
+  }
+
+  .press-lead__marquee {
+    margin-top: var(--space-24);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--bone-rule);
+    font-family: var(--display);
+    font-style: italic;
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    color: var(--bone-muted);
+    --marquee-t: 60s;
+  }
+
+  .press-lead__marquee a { color: inherit; transition: color 200ms; }
+  .press-lead__marquee a:hover { color: var(--vermilion-deep); }
+
   .press {
-    padding-block: var(--section-y-tight) var(--section-y);
+    padding-block: var(--space-24) var(--section-y);
   }
 
   .press__grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-8) var(--space-16);
-    max-width: 64ch;
-    margin-inline: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: start;
   }
 
-  @media (min-width: 1100px) {
-    .press__grid {
-      grid-template-columns: 1fr 1fr;
-      max-width: 1280px;
-    }
+  .press__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
   }
 
-  @media (min-width: 1600px) {
-    .press__grid {
-      grid-template-columns: repeat(3, 1fr);
-      max-width: 1700px;
-    }
+  .press__card {
+    margin: 0;
+    padding: var(--space-8);
+    background: #151413;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    transition: background 400ms var(--ease-out-expo), transform 600ms var(--ease-out-expo);
   }
 
-  .press__cta {
-    text-align: center;
+  .press__card:hover {
+    background: #1d1b19;
+    transform: translateY(-4px);
+  }
+
+  .press__card blockquote {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  .press__card figcaption {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .press__card a:hover {
+    color: var(--vermilion);
+  }
+
+  @media (max-width: 1024px) {
+    .press__grid { display: flex; flex-direction: column; }
+    .press__col { display: contents; }
+  }
+
+  .press__more {
     margin-top: var(--space-12);
   }
 </style>

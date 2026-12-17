@@ -2,42 +2,28 @@
 import { withBase } from "../lib/url";
 import { type Concert, ensembleLabel, daysUntil } from "../lib/concert";
 
-interface Quote {
-  publication: string;
-  quote: string;
-  date: string;
-}
-
 export interface Props {
   concerts: Concert[];
-  intros?: Quote[];
+  intro?: { publication: string; quote: string; date: string };
 }
-const { concerts, intros = [] } = Astro.props;
+const { concerts, intro } = Astro.props;
 
 const featured = concerts[0];
 const rest = concerts.slice(1);
-const featuredDays = featured?.date ? daysUntil(featured.date) : null;
-const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 10;
 ---
 
 <section class="next-concerts bg-deep" aria-label="Upcoming concerts">
   <div class="container">
-    {intros.length > 0 && (
-      <ul class="next-concerts__intros reveal-stagger">
-        {intros.map((q) => (
-          <li>
-            <figure class="next-concerts__intro">
-              <p class="eyebrow accent">{q.publication}</p>
-              <blockquote class="next-concerts__quote">
-                <span class="accent">»</span>
-                <span class="italic">{q.quote}</span>
-                <span class="accent">«</span>
-              </blockquote>
-              <figcaption class="small muted italic">{q.date}</figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
+    {intro && (
+      <figure class="next-concerts__intro reveal">
+        <p class="eyebrow accent">{intro.publication}</p>
+        <blockquote class="pull-quote">
+          <span class="accent">»</span>
+          <span class="italic">{intro.quote}</span>
+          <span class="accent">«</span>
+        </blockquote>
+        <figcaption class="small muted italic">{intro.date}</figcaption>
+      </figure>
     )}
 
     <div class="next-concerts__header reveal">
@@ -48,16 +34,16 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
       <article class="featured reveal">
         <div class="featured__top">
           <div class="featured__left">
-            <p class="display-l featured__date">{featured.displayDate}</p>
+            <p class="display-l-italic featured__date">{featured.displayDate}</p>
             {ensembleLabel(featured) && (
               <p class="small muted featured__ensemble">{ensembleLabel(featured)}</p>
             )}
             <p class="h3 featured__programme">{featured.programme}</p>
           </div>
-          {showCount && (
+          {featured.date && (
             <div class="featured__count">
-              <span class="featured__count-num accent">{featuredDays}</span>
-              <span class="eyebrow muted">{featuredDays === 1 ? "day" : "days"}</span>
+              <span class="featured__count-num accent">{daysUntil(featured.date)}</span>
+              <span class="eyebrow muted">days</span>
             </div>
           )}
         </div>
@@ -82,7 +68,7 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
               {ensembleLabel(c) && (
                 <div class="upcoming__ensemble small muted">{ensembleLabel(c)}</div>
               )}
-              <div class="upcoming__programme">{c.programme}</div>
+              <div class="upcoming__programme italic">{c.programme}</div>
             </div>
             {c.ticketsUrl && (
               <a class="upcoming__link" href={c.ticketsUrl} target="_blank" rel="noopener">
@@ -107,32 +93,14 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
     padding-block: var(--section-y);
   }
 
-  .next-concerts__intros {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-16);
-    margin: 0 auto var(--space-16);
-    max-width: 1280px;
-  }
-
-  @media (min-width: 900px) {
-    .next-concerts__intros {
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--space-12);
-      align-items: start;
-    }
-  }
-
   .next-concerts__intro {
-    margin: 0;
+    max-width: 28ch;
+    margin: 0 auto var(--space-12);
     text-align: center;
   }
 
-  .next-concerts__quote {
-    font-style: italic;
-    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
-    line-height: 1.45;
-    margin: var(--space-2) 0 var(--space-2);
+  .next-concerts__intro .pull-quote {
+    margin-block: var(--space-2);
   }
 
   .next-concerts__header {
@@ -168,12 +136,13 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
 
   .featured__ensemble {
     margin: 0 0 var(--space-2);
-    font-style: italic;
     color: var(--accent-soft);
+    font-style: italic;
   }
 
   .featured__programme {
     margin: 0;
+    font-style: italic;
     font-weight: 400;
     color: var(--ink-light);
   }
@@ -207,18 +176,6 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
   .upcoming {
     max-width: 920px;
     margin-inline: auto;
-  }
-
-  @media (min-width: 1280px) {
-    .upcoming {
-      max-width: 1320px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: var(--space-12);
-    }
-    .featured {
-      max-width: 1320px;
-    }
   }
 
   .upcoming__row {
@@ -259,7 +216,6 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
   .upcoming__programme {
     margin-top: 2px;
     font-size: 0.9375rem;
-    font-style: normal;
     color: var(--muted-light);
   }
 
@@ -300,30 +256,17 @@ const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 
     .featured__count {
       text-align: left;
     }
-    .featured__venue {
-      font-size: 1.125rem;
-    }
 
     .upcoming__row {
       grid-template-columns: 1fr;
-      gap: var(--space-2);
-      padding-block: var(--space-6);
+      gap: var(--space-1);
+      padding-block: var(--space-3);
     }
     .upcoming__row:hover {
       padding-left: 0;
     }
     .upcoming__date {
-      font-size: 1rem;
-    }
-    .upcoming__venue {
-      font-size: 1.125rem;
-    }
-    .upcoming__ensemble,
-    .upcoming__programme {
-      font-size: 1rem;
-    }
-    .upcoming__link {
-      font-size: 1rem;
+      font-size: 0.875rem;
     }
   }
 </style>

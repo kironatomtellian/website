@@ -1,9 +1,9 @@
 {
   "hero": {
     "title": "Kiron Atom Tellian",
-    "subtitle": "Pianist · Composer",
+    "subtitle": "Pianist / Composer",
     "image": "/img/hero-4_vor_dem_klavier.jpg",
-    "imageAlt": "Kiron Atom Tellian, white shirt, leaning back at the grand piano."
+    "imageAlt": "Kiron Atom Tellian seated at a grand piano."
   },
   "pressCycle": [
     {
@@ -28,31 +28,18 @@
     }
   ],
   "bio": [
-    "Austrian pianist and composer Kiron Atom Tellian is currently pursuing his bachelor’s degree at The Juilliard School in New York, studying with Maestro Sergei Babayan as a recipient of the prestigious Kovner Fellowship. Born in Vienna, he began his piano studies at the University for Music and Performing Arts Vienna (MDW) at age seven and made his orchestral debut at nine.",
-    "Tellian has garnered top prizes at international competitions across Europe, the USA, and Japan. In 2024, he won the YCA Susan Wadsworth International Auditions, receiving eight special prizes. As a composer, his works have been widely recognised; this season, he has been commissioned to write an orchestral work premiering at the Vienna Musikverein.",
-    "This season, Tellian performs at the Vienna Konzerthaus, the Viotti Festival, the Vienna Musikverein, and made his debut with the Orchestra Sinfonica di Milano in Chopin’s First Piano Concerto. Looking ahead: debuts with the San Diego Symphony, a recital at Villa Senar invited by the Rachmaninov Foundation, and his solo recital debut at Carnegie Hall."
+    "Austrian pianist and composer Kiron Atom Tellian has established himself as one of the most compelling young artists of his generation. Praised for his artistry, imagination, and commanding presence at the keyboard, he has appeared on major stages across Europe, the United States, and South America.",
+    "The upcoming season spans three continents, with highlights including his solo recital debut at the Wiener Musikverein and appearances with the Orchestre National de Lyon, the Antwerp Symphony Orchestra, and the Dallas Symphony Orchestra. Tellian has completed his Bachelor’s degree at The Juilliard School under Emanuel Ax."
   ],
   "secondaryImage": {
     "src": "/img/secondary-2_auf_klaviatur_liegend.jpg",
     "alt": "Kiron Atom Tellian resting his hands on the keyboard."
   },
-  "nextConcertsQuotes": [
-    {
-      "publication": "Les Arts-Chipels",
-      "quote": "One enters a state of weightlessness — following, as if suspended, by the whims of the wind blown by the performer.",
-      "date": "December 2023"
-    },
-    {
-      "publication": "Mittelbayrische Zeitung",
-      "quote": "His ability to connect virtuosity and intimate sensitivity, explosive drama, longing and singing melodies was extraordinary.",
-      "date": "May 2019"
-    },
-    {
-      "publication": "Salzburger Nachrichten",
-      "quote": "…experienced with countless and beautiful compositional techniques.",
-      "date": "June 2016"
-    }
-  ],
+  "calendarQuote": {
+    "publication": "Salzburger Nachrichten",
+    "quote": "…experienced with countless and beautiful compositional techniques.",
+    "date": "June 2016"
+  },
   "tertiaryImage": {
     "src": "/img/tertiary-10_vor_der_wand.jpg",
     "alt": "Kiron Atom Tellian standing against a wall."
@@ -62,45 +49,81 @@
       "title": "Jeremias Fliedl & Kiron Atom Tellian at Elm Court",
       "description": "Duo Recital with Jeremias Fliedl at Elm Court in Butler, Pennsylvania.",
       "youtubeId": "a02HF7wXM6U",
-      "thumbnail": "https://i.ytimg.com/vi/a02HF7wXM6U/hqdefault.jpg",
+      "thumbnail": "/img/media/01.jpg",
       "url": "https://youtu.be/a02HF7wXM6U?feature=shared",
+      "source": "youtube"
+    },
+    {
+      "title": "Frederic Rzewski — The People United Will Never Be Defeated",
+      "description": "Recorded live in Vienna, Austria.",
+      "youtubeId": "KA_jYMAcfT4",
+      "thumbnail": "/img/media/16.jpg",
+      "url": "https://youtu.be/KA_jYMAcfT4",
       "source": "youtube"
     },
     {
       "title": "YCA Susan Wadsworth Auditions Winner’s Concert",
       "description": "Winner's Concert at the Gilder Lehrman Hall at the Morgan Library & Museum.",
       "youtubeId": "XJ-q2G6jPpE",
-      "thumbnail": "https://i.ytimg.com/vi/XJ-q2G6jPpE/hqdefault.jpg",
+      "thumbnail": "/img/media/03.jpg",
       "url": "https://www.youtube.com/live/XJ-q2G6jPpE?feature=shared",
       "source": "youtube"
     },
     {
-      "title": "YCA Susan Wadsworth Final Round",
-      "description": "Final round of the 2024 YCA Susan Wadsworth International Auditions.",
-      "youtubeId": "qHo2ez-NLNA",
-      "thumbnail": "https://i.ytimg.com/vi/qHo2ez-NLNA/hqdefault.jpg",
-      "url": "https://www.youtube.com/live/qHo2ez-NLNA?t=6947&si=RuxPlYSoyXzokiJu",
-      "source": "youtube"
-    },
-    {
-      "title": "Kiron Atom Tellian — Prelude",
-      "description": "Part of a collection of Preludes for Piano.",
-      "youtubeId": "YWb6Dt8aqkE",
-      "thumbnail": "https://i.ytimg.com/vi/YWb6Dt8aqkE/hqdefault.jpg",
-      "url": "https://youtu.be/YWb6Dt8aqkE",
-      "source": "youtube"
+      "title": "YCA Susan Wadsworth Winner’s Announcement",
+      "description": "Kiron Atom Tellian wins the 2024 YCA Susan Wadsworth International Auditions and eight special prizes.",
+      "youtubeId": null,
+      "thumbnail": "/img/media-yca-announcement.jpg",
+      "url": "https://yca.org/2024-winners/",
+      "source": "external"
     }
   ],
   "gallery": [
-    { "src": "/img/gallery/01.jpg", "alt": "Kiron Atom Tellian, seated in front of the grand piano." },
-    { "src": "/img/gallery/02.jpg", "alt": "Kiron Atom Tellian against an abstract painted wall." },
-    { "src": "/img/gallery/03.jpg", "alt": "Kiron Atom Tellian lying on the keyboard, viewed from above." },
-    { "src": "/img/gallery/04.jpg", "alt": "Kiron Atom Tellian, blue cardigan, painted wall." },
-    { "src": "/img/gallery/05.jpg", "alt": "Kiron Atom Tellian in a clawfoot bathtub, laughing." },
-    { "src": "/img/gallery/06.jpg", "alt": "Kiron Atom Tellian, blue cardigan, cool painted wall." },
-    { "src": "/img/gallery/07.jpg", "alt": "Kiron Atom Tellian, white shirt, leaning back on the grand piano." },
-    { "src": "/img/gallery/08.jpg", "alt": "Kiron Atom Tellian, dark jacket, textured wall." },
-    { "src": "/img/gallery/09.jpg", "alt": "Kiron Atom Tellian, intimate portrait at the keyboard." }
+    {
+      "src": "/img/gallery/01.jpg",
+      "alt": "Kiron Atom Tellian portrait 1"
+    },
+    {
+      "src": "/img/gallery/05.jpg",
+      "alt": "Kiron Atom Tellian portrait 2"
+    },
+    {
+      "src": "/img/gallery/11.jpg",
+      "alt": "Kiron Atom Tellian portrait 3"
+    },
+    {
+      "src": "/img/gallery/15.jpg",
+      "alt": "Kiron Atom Tellian portrait 4"
+    },
+    {
+      "src": "/img/gallery/17.jpg",
+      "alt": "Kiron Atom Tellian portrait 5"
+    }
   ],
-  "photoCredit": "© Photos Shervin Lainez"
+  "photoCredit": "© Photos Shervin Lainez",
+  "pressFeature": {
+    "lead": {
+      "publication": "Operaclick",
+      "date": "May 2026",
+      "quote": "One of the greatest and most original living pianists.",
+      "emphasis": "original"
+    },
+    "others": [
+      {
+        "publication": "Washington Classical Review",
+        "date": "April 2026",
+        "quote": "A daring recital … extraordinary contrapuntal clarity."
+      },
+      {
+        "publication": "Salzburger Nachrichten",
+        "date": "May 2026",
+        "quote": "A new star appeared in the pianistic firmament."
+      },
+      {
+        "publication": "NDR Kultur",
+        "date": "November 2021",
+        "quote": "Devilish, virtuoso and simply: brilliant."
+      }
+    ]
+  }
 }

@@ -1,173 +1,156 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import PageHero from "../components/PageHero.astro";
-import ConcertRow from "../components/ConcertRow.astro";
 import { withBase } from "../lib/url";
-import { type Concert, ensembleLabel, daysUntil } from "../lib/concert";
-import upcoming from "../data/concerts-upcoming.json";
+import { cityOf, groupRuns, runLabel, whatOf as what, withLineOf as withLine } from "../lib/concert";
+import { upcomingConcerts, pastConcerts } from "../lib/season";
 
-const concerts = upcoming as Concert[];
-const featured = concerts[0];
-const rest = concerts.slice(1);
-const featuredDays = featured?.date ? daysUntil(featured.date) : null;
-const showCount = featuredDays !== null && featuredDays >= 0 && featuredDays <= 10;
-
-// Split concerts column-by-column for the desktop two-column layout:
-// first half goes down the left column, second half down the right.
-const mid = Math.ceil(rest.length / 2);
-const colLeft = rest.slice(0, mid);
-const colRight = rest.slice(mid);
+const year = new Date().getFullYear();
+const played = pastConcerts.filter((c) => c.date.startsWith(String(year))).reverse();
 ---
 
 <Layout title="Schedule · Kiron Atom Tellian">
-  <PageHero
-    title="Schedule"
-    eyebrow="Selection of upcoming performances"
-    image="/img/schedule-hero.jpg"
-    imageAlt="Kiron Atom Tellian preparing for a performance."
-    imagePosition="35% 30%"
-  />
-
   <section class="schedule container">
-    {featured && (
-      <article class="schedule__featured reveal">
-        <div class="schedule__featured-top">
-          <div>
-            <p class="display-l schedule__featured-date">{featured.displayDate}</p>
-            {ensembleLabel(featured) && (
-              <p class="small accent italic schedule__featured-ensemble">{ensembleLabel(featured)}</p>
-            )}
-            <p class="h2 schedule__featured-programme">{featured.programme}</p>
-            <p class="schedule__featured-venue">{featured.venue}</p>
-          </div>
-          {showCount && (
-            <div class="schedule__featured-count">
-              <span class="schedule__featured-count-num accent">{featuredDays}</span>
-              <span class="eyebrow muted">{featuredDays === 1 ? "day" : "days"}</span>
-            </div>
-          )}
-        </div>
-        {featured.ticketsUrl && (
-          <p class="schedule__featured-cta">
-            <a class="link-quiet" href={featured.ticketsUrl} target="_blank" rel="noopener">
-              Details &amp; tickets <span aria-hidden="true">→</span>
-            </a>
-          </p>
-        )}
-      </article>
+    <h1 class="display-xl schedule__title" data-split>Selected concerts coming up</h1>
+
+    <ol class="schedule__rows" data-stagger>
+      {groupRuns(upcomingConcerts).map((r) => (
+        <li>
+          <a class="schedule__row row-sweep" href={r[0].ticketsUrl ?? withBase("/contact")} target={r[0].ticketsUrl ? "_blank" : undefined} rel="noopener noreferrer">
+            <span class="schedule__date">{runLabel(r).days}<span class="schedule__sub">{runLabel(r).sub}</span></span>
+            <span class="schedule__city">{cityOf(r[0])}</span>
+            <span class="schedule__what">{what(r[0])}<span class="schedule__sub">{withLine(r[0])}</span></span>
+            <span class="schedule__arrow arrow-slide" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+
+    {played.length > 0 && (
+      <>
+        <h2 class="mono schedule__label">Selected concerts in {year}</h2>
+        <ol class="schedule__rows" data-stagger>
+          {groupRuns([...played].reverse()).map((r) => (
+            <li>
+              <div class="schedule__row schedule__row--past">
+                <span class="schedule__date">{runLabel(r).days}<span class="schedule__sub">{runLabel(r).sub}</span></span>
+                <span class="schedule__city">{cityOf(r[0])}</span>
+                <span class="schedule__what">{what(r[0])}<span class="schedule__sub">{withLine(r[0])}</span></span>
+                <span class="schedule__arrow" aria-hidden="true"></span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </>
     )}
 
-    {rest.length > 0 && (
-      <div class="schedule__columns">
-        {[colLeft, colRight].map((col) => (
-          <div class="schedule__column">
-            {col.map((c) => <ConcertRow concert={c} />)}
-          </div>
-        ))}
-      </div>
-    )}
-
-    <p class="schedule__cta reveal">
-      <a class="link-quiet" href={withBase("/schedule-archive")}>
-        Past concerts <span aria-hidden="true">→</span>
-      </a>
-    </p>
+    <a class="link-line schedule__past" href={withBase("/schedule-archive")}>Past concerts →</a>
   </section>
 </Layout>
 
 <style>
   .schedule {
-    padding-block: var(--section-y-tight) var(--section-y);
-    max-width: 1080px;
+    padding-block: calc(var(--nav-h) + var(--space-16)) var(--section-y);
   }
 
-  @media (min-width: 1280px) {
-    .schedule {
-      max-width: 1440px;
-    }
+  .schedule__title {
+    margin: 0 0 var(--space-6);
+    max-width: 24ch;
+    font-size: clamp(2.25rem, 4.6vw, 4.5rem);
   }
 
-  .schedule__featured {
-    padding-block: var(--space-8);
+  .schedule__intro {
+    margin: 0 0 var(--space-12);
+    color: var(--muted);
+    font-size: 1.125rem;
+  }
+
+  .schedule__label {
+    margin: var(--space-20) 0 var(--space-6);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .schedule__label--coming {
+    color: var(--vermilion);
+  }
+
+  .schedule__rows {
     border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
-    margin-bottom: var(--space-16);
   }
 
-  .schedule__featured-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-6);
-  }
-
-  .schedule__featured-date {
-    margin: 0 0 var(--space-1);
-  }
-
-  .schedule__featured-ensemble {
-    margin: 0 0 var(--space-3);
-  }
-
-  .schedule__featured-programme {
-    margin: 0 0 var(--space-2);
-    font-weight: 400;
-  }
-
-  .schedule__featured-venue {
-    margin: 0;
-    font-size: 1.0625rem;
-  }
-
-  .schedule__featured-count {
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  .schedule__featured-count-num {
-    display: block;
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    font-style: italic;
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-
-  .schedule__featured-cta {
-    margin-top: var(--space-4);
-  }
-
-  .schedule__columns {
+  /* Same columns as the concerts board on the home page. */
+  .schedule__row {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
+    grid-template-columns: 12.5rem minmax(0, 2.2fr) minmax(0, 2.6fr) 1.5rem;
+    gap: var(--space-6);
+    align-items: start;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--rule);
   }
 
-  /* Two columns only kick in once each column is wide enough that a
-     typical concert entry stays within ~4 lines (date / venue /
-     ensemble / programme). Below this, programmes wrap aggressively
-     and the layout looks cramped, so use one column instead. */
-  @media (min-width: 1400px) {
-    .schedule__columns {
-      grid-template-columns: 1fr 1fr;
-      gap: 0 var(--space-12);
-    }
+  .schedule__row--past {
+    color: var(--muted);
   }
 
-  .schedule__column > * + * {
-    margin-top: 0;
+  a.schedule__row:hover .schedule__arrow {
+    color: var(--accent);
   }
 
-  .schedule__cta {
-    text-align: center;
-    margin-top: var(--space-16);
+  .schedule__date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-top: 0.375rem;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .schedule__sub {
+    display: block;
+    font-family: var(--sans, inherit);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .schedule__what .schedule__sub {
+    margin-top: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .schedule__city {
+    font-family: var(--display);
+    font-size: clamp(1.875rem, 3.4vw, 3.25rem);
+    line-height: 1;
+  }
+
+  .schedule__row--past .schedule__city {
+    opacity: 0.7;
+  }
+
+  .schedule__what {
+    padding-top: 0.25rem;
+    line-height: 1.45;
+  }
+
+  .schedule__arrow {
+    font-size: 1.25rem;
+  }
+
+  .schedule__past {
+    margin-top: var(--space-12);
   }
 
   @media (max-width: 768px) {
-    .schedule__featured-top {
-      flex-direction: column;
+    .schedule__row {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-2) var(--space-4);
     }
-    .schedule__featured-count {
-      text-align: left;
-    }
+    .schedule__date,
+    .schedule__what { grid-column: 1 / -1; }
+    .schedule__arrow { grid-row: 2; grid-column: 2; }
   }
 </style>

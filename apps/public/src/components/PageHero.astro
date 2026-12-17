@@ -3,125 +3,186 @@ import { withBase } from "../lib/url";
 
 export interface Props {
   title: string;
+  /** Last word(s) set in italic, as in "Audio & <em>Video</em>". */
+  italic?: string;
   image?: string;
   imageAlt?: string;
-  eyebrow?: string;
-  light?: boolean;
   imagePosition?: string;
+  eyebrow?: string;
+  /** Right-hand note on plain heroes, e.g. a photo credit. */
+  aside?: string;
+  /** The title is the artist's name: set in the name face. */
+  name?: boolean;
+  intro?: string;
 }
-const { title, image, imageAlt = "", eyebrow, light = false, imagePosition = "center 30%" } = Astro.props;
-const hasImage = Boolean(image);
+const { title, italic, image, imageAlt = "", eyebrow, aside, intro, name = false } = Astro.props;
+const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false })), ...(italic ? italic.split(/\s+/).map((w) => ({ w, it: true })) : [])];
 ---
 
-<header class={`page-hero ${hasImage ? "page-hero--media" : "page-hero--plain"} ${light ? "page-hero--light" : ""}`}>
-  {hasImage && (
+<header class={`page-hero ${image ? "page-hero--media" : "page-hero--plain"}`}>
+  {image && (
     <div class="page-hero__media">
-      <img
-        class="page-hero__img"
-        src={withBase(image!)}
-        alt={imageAlt}
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-        style={`object-position: ${imagePosition};`}
-      />
-      <div class="page-hero__veil" aria-hidden="true"></div>
+      <img class="page-hero__img" src={withBase(image)} alt={imageAlt} loading="eager" fetchpriority="high" decoding="async" />
     </div>
   )}
   <div class="container page-hero__content">
-    {eyebrow && <p class="eyebrow accent page-hero__eyebrow">{eyebrow}</p>}
-    <h1 class="display-l-italic page-hero__title">{title}</h1>
+    <div>
+      {eyebrow && <p class="mono page-hero__eyebrow">{eyebrow}</p>}
+      <h1 class={`page-hero__title ${name ? "page-hero__title--name" : ""}`}>
+        {words.map(({ w, it }, i) => (
+          <>
+            <span class="page-hero__w"><span style={`--i: ${i}`} class={it ? "page-hero__it" : ""}>{w}</span></span>{" "}
+          </>
+        ))}
+      </h1>
+      {intro && <p class="page-hero__intro">{intro}</p>}
+    </div>
+    {aside && <p class="mono page-hero__aside" set:html={aside} />}
   </div>
 </header>
 
 <style>
   .page-hero {
     position: relative;
-    padding-top: calc(var(--nav-offset) + var(--space-12));
-    padding-bottom: var(--space-12);
     overflow: hidden;
   }
 
+  /* The photo keeps its own proportions, so nothing is cut off, and the
+     title sits beside it (below it on phones), so nothing is covered. */
   .page-hero--media {
-    min-height: clamp(36rem, 85svh, 56rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    color: var(--ink-light);
-    background: var(--paper-deep);
-    padding-bottom: var(--space-16);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding: calc(var(--nav-h) + var(--space-6)) var(--gutter) var(--space-12);
   }
 
-
   .page-hero--plain {
-    background: var(--paper);
-    color: var(--ink);
-    text-align: center;
+    padding: calc(var(--nav-h) + var(--space-24)) 0 var(--space-12);
   }
 
   .page-hero__media {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    justify-content: flex-end;
   }
 
   .page-hero__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100svh - var(--nav-h) - 4rem);
+    filter: grayscale(1) contrast(1.06);
   }
 
-  .page-hero__veil {
-    position: absolute;
-    inset: 0;
-    /* Only the nav-height stripe is solid (kills the seam). Rest of
-       the photo is shown raw — no gradient. */
-    background: var(--paper-deep);
-    clip-path: inset(0 0 calc(100% - var(--nav-offset)) 0);
+  .page-hero--media .page-hero__content {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+    margin: 0;
+  }
+
+  .page-hero--media .page-hero__title {
+    font-size: clamp(3rem, 6.4vw, 7rem);
+  }
+
+  .page-hero__intro {
+    margin: var(--space-6) 0 0;
+    color: var(--muted);
+    font-size: 1.125rem;
   }
 
   .page-hero__content {
     position: relative;
     z-index: 1;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  @media (max-width: 860px) {
+    .page-hero--media {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--nav-h) 0 var(--space-8);
+    }
+    .page-hero__media { grid-column: 1; }
+    .page-hero__img { width: 100%; max-width: 100%; max-height: none; }
+    .page-hero--media .page-hero__content { grid-row: 2; padding: 0 var(--gutter); }
   }
 
   .page-hero__eyebrow {
-    margin-bottom: var(--space-3);
-    opacity: 0;
-    transform: translateY(8px);
-    animation: page-hero-rise 700ms var(--ease-out-expo) 150ms forwards;
-  }
-
-  /* Without a gradient veil, the title + eyebrow rely on a soft
-     text-shadow to stay readable over any photo. */
-  .page-hero--media .page-hero__eyebrow {
-    color: var(--ink-light);
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
-  }
-
-  .page-hero--media .page-hero__title {
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+    margin: 0 0 var(--space-4);
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vermilion);
+    animation: page-hero-fade 800ms var(--ease-out-expo) 200ms both;
   }
 
   .page-hero__title {
     margin: 0;
-    color: inherit;
-    max-width: 18ch;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: page-hero-rise 900ms var(--ease-out-expo) 300ms forwards;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(4rem, 10vw, 10rem);
+    line-height: 0.88;
+    letter-spacing: -0.035em;
   }
 
-  .page-hero--plain .page-hero__title {
-    margin-inline: auto;
+  .page-hero__title--name {
+    font-family: var(--name);
+    font-size: clamp(3rem, 8vw, 8rem);
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  /* Each word rises out of its own mask on load. */
+  .page-hero__w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.12em 0.12em 0.26em;
+    margin: -0.12em -0.12em -0.26em;
+  }
+
+  .page-hero__w > span {
+    display: inline-block;
+    animation: page-hero-rise 1100ms var(--ease-out-expo) both;
+    animation-delay: calc(250ms + var(--i) * 90ms);
+  }
+
+  .page-hero__it {
+    font-style: italic;
+  }
+
+  .page-hero__aside {
+    margin: 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    animation: page-hero-fade 800ms var(--ease-out-expo) 700ms both;
+  }
+
+  .page-hero__aside :global(a) {
+    border-bottom: 1px solid var(--vermilion);
   }
 
   @keyframes page-hero-rise {
-    to { opacity: 1; transform: translateY(0); }
+    from { transform: translateY(140%); }
+  }
+
+  @keyframes page-hero-fade {
+    from { opacity: 0; transform: translateY(12px); }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .page-hero__eyebrow,
-    .page-hero__title { animation: none; opacity: 1; transform: none; }
+    .page-hero__aside,
+    .page-hero__w > span { animation: none; }
   }
 </style>

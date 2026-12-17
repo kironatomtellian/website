@@ -2,18 +2,20 @@
 import { withBase } from "../lib/url";
 
 const items = [
+  { href: "/schedule", label: "Schedule" },
   { href: "/about", label: "Biography" },
   { href: "/press", label: "Press" },
-  { href: "/schedule", label: "Schedule" },
   { href: "/schedule-archive", label: "Past Concerts" },
   { href: "/media", label: "Media" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/contact", label: "Contact" },
 ];
+
 ---
 
 <nav class="site-nav" data-nav>
   <div class="site-nav__inner container">
-    <a class="site-nav__brand" href={withBase("/")}>Kiron Atom Tellian</a>
+    <a class="site-nav__brand" href={withBase("/")} aria-label="Kiron Atom Tellian, home">Kiron Atom Tellian</a>
     <button
       class="site-nav__toggle"
       type="button"
@@ -26,12 +28,6 @@ const items = [
       <span class="site-nav__toggle-bar"></span>
     </button>
     <ul id="site-nav-list" class="site-nav__list">
-      <li class="site-nav__back-li">
-        <button class="site-nav__back" type="button" data-nav-close>
-          <span class="site-nav__back-arrow" aria-hidden="true">←</span>
-          <span>Back</span>
-        </button>
-      </li>
       {items.map((item) => (
         <li>
           <a
@@ -39,8 +35,7 @@ const items = [
             href={withBase(item.href)}
             aria-current={
               Astro.url.pathname === withBase(item.href) ||
-              (item.href !== "/" &&
-                Astro.url.pathname.startsWith(withBase(item.href) + "/"))
+              (item.href !== "/" && Astro.url.pathname.startsWith(withBase(item.href) + "/"))
                 ? "page"
                 : undefined
             }
@@ -58,19 +53,28 @@ const items = [
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 100;
-    background: var(--paper-deep);
+    background: var(--black);
     color: var(--ink-light);
-    padding-top: env(safe-area-inset-top, 0px);
+    transition: background var(--t-hover) var(--ease-standard),
+                border-color var(--t-hover) var(--ease-standard);
+    border-bottom: 1px solid transparent;
+  }
+
+  :global(body.bg-bone) .site-nav,
+  :global(body.nav-solid) .site-nav {
+    background: var(--black);
+  }
+
+  .site-nav.is-scrolled {
+    background: var(--paper-deep);
+    border-bottom-color: var(--rule-dark);
   }
 
   .site-nav__inner {
-    position: relative;
-    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: var(--nav-h);
-    line-height: 1;
     transition: height var(--t-hover) var(--ease-standard);
   }
 
@@ -79,17 +83,13 @@ const items = [
   }
 
   .site-nav__brand {
-    font-style: normal;
-    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-family: var(--name);
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+    white-space: nowrap;
+    margin-right: var(--space-8);
     letter-spacing: -0.01em;
     color: var(--ink-light);
     line-height: 1;
-    display: inline-block;
-    /* Caslon puts its cap-to-baseline zone in the upper portion of the
-       line-box, so labels without descenders sit visibly above center.
-       Asymmetric padding nudges the visible glyph block down. */
-    padding-top: 0.22em;
-    padding-bottom: 0;
     transition: color var(--t-hover) var(--ease-standard);
   }
 
@@ -99,35 +99,19 @@ const items = [
 
   .site-nav__list {
     display: flex;
-    gap: clamp(0.875rem, 2vw, 2rem);
+    gap: clamp(1rem, 1.9vw, 2rem);
     align-items: center;
-    line-height: 1;
   }
 
   .site-nav__link {
     position: relative;
-    display: inline-block;
-    font-size: 0.9375rem;
-    line-height: 1;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-transform: uppercase;
     color: var(--ink-light);
-    padding-top: 0.65rem;
-    padding-bottom: 0.45rem;
+    padding-block: 0.5rem;
     transition: color var(--t-hover) var(--ease-standard);
-  }
-
-  @supports (text-box-trim: trim-both) {
-    .site-nav__brand,
-    .site-nav__link {
-      text-box-trim: trim-both;
-      text-box-edge: cap alphabetic;
-    }
-    .site-nav__brand {
-      padding-top: 0;
-    }
-    .site-nav__link {
-      padding-top: 0.55rem;
-      padding-bottom: 0.55rem;
-    }
   }
 
   .site-nav__link::after {
@@ -135,7 +119,7 @@ const items = [
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -6px;
+    bottom: 4px;
     height: 1px;
     background: var(--accent-soft);
     transform: scaleX(0);
@@ -190,107 +174,36 @@ const items = [
     white-space: nowrap; border: 0;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1180px) {
     .site-nav__toggle { display: block; }
 
-    /* Full-screen black overlay anchored to the very top of the
-       viewport, sitting BEHIND the nav__inner (z-index: 1 vs 2) so
-       the brand and the hamburger-to-X stay tappable on top of the
-       overlay — no gap between the nav and the menu. */
     .site-nav__list {
       position: fixed;
-      inset: 0;
-      z-index: 1;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: #000;
-      padding: calc(var(--nav-offset) + var(--space-10)) var(--space-12) var(--space-16);
-      gap: var(--space-8);
-      opacity: 0;
+      align-items: flex-start;
+      background: var(--paper-deep);
+      padding: var(--space-8) var(--gutter);
+      gap: var(--space-4);
+      transform: translateY(calc(-100% - var(--nav-h)));
       visibility: hidden;
-      transition: opacity 300ms var(--ease-standard),
-                  visibility 0s linear 300ms;
+      transition: transform 350ms var(--ease-out-expo), visibility 0s linear 350ms;
+      border-bottom: 1px solid var(--rule-dark);
     }
 
     .site-nav[data-open="true"] .site-nav__list {
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 300ms var(--ease-standard),
-                  visibility 0s linear 0s;
-    }
-
-    .site-nav__list li {
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 450ms var(--ease-out-quart),
-                  transform 450ms var(--ease-out-quart);
-    }
-
-    .site-nav[data-open="true"] .site-nav__list li {
-      opacity: 1;
       transform: translateY(0);
+      visibility: visible;
+      transition: transform 350ms var(--ease-out-expo), visibility 0s;
     }
-
-    .site-nav[data-open="true"] .site-nav__list li:nth-child(1) { transition-delay: 120ms; }
-    .site-nav[data-open="true"] .site-nav__list li:nth-child(2) { transition-delay: 170ms; }
-    .site-nav[data-open="true"] .site-nav__list li:nth-child(3) { transition-delay: 220ms; }
-    .site-nav[data-open="true"] .site-nav__list li:nth-child(4) { transition-delay: 270ms; }
-    .site-nav[data-open="true"] .site-nav__list li:nth-child(5) { transition-delay: 320ms; }
-    .site-nav[data-open="true"] .site-nav__list li:nth-child(6) { transition-delay: 370ms; }
 
     .site-nav__link {
-      font-size: 1.75rem;
-    }
-
-    .site-nav__back-li {
-      position: absolute;
-      top: calc(var(--nav-offset) + var(--space-3));
-      left: var(--gutter);
-      margin: 0;
-      /* don't pick up the link stagger */
-      opacity: 1;
-      transform: none;
-    }
-
-    .site-nav[data-open="true"] .site-nav__back-li {
-      opacity: 1;
-      transform: none;
-    }
-
-    .site-nav__back {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5em;
-      background: none;
-      border: 0;
-      color: var(--ink-light);
-      font-size: 1rem;
-      letter-spacing: 0.02em;
-      padding: var(--space-2) var(--space-3);
-      cursor: pointer;
-      transition: color var(--t-hover) var(--ease-standard);
-    }
-
-    .site-nav__back:hover {
-      color: var(--accent-soft);
-    }
-
-    .site-nav__back-arrow {
-      font-size: 1.25em;
-      line-height: 1;
-    }
-  }
-
-  /* Hide the back button on desktop. */
-  .site-nav__back-li {
-    display: none;
-  }
-
-  @media (max-width: 900px) {
-    .site-nav__back-li {
-      display: block;
+      font-family: var(--display);
+      font-size: 2rem;
+      letter-spacing: 0;
+      text-transform: none;
     }
   }
 </style>
@@ -300,23 +213,17 @@ const items = [
   const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
 
   if (nav && toggle) {
-    const closeMenu = () => {
-      nav.setAttribute("data-open", "false");
-      toggle.setAttribute("aria-expanded", "false");
-    };
-
     toggle.addEventListener("click", () => {
       const open = nav.getAttribute("data-open") === "true";
       nav.setAttribute("data-open", open ? "false" : "true");
       toggle.setAttribute("aria-expanded", open ? "false" : "true");
     });
 
-    nav.querySelectorAll<HTMLElement>("[data-nav-close]").forEach((el) => {
-      el.addEventListener("click", closeMenu);
-    });
-
     nav.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", closeMenu);
+      a.addEventListener("click", () => {
+        nav.setAttribute("data-open", "false");
+        toggle.setAttribute("aria-expanded", "false");
+      });
     });
   }
 
