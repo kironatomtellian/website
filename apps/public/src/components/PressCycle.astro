@@ -10,9 +10,9 @@ export interface Props {
 const { quotes } = Astro.props;
 ---
 
-<section class="press-cycle reveal" aria-label="Press highlights">
+<section class="press-cycle reveal" aria-label="Press highlights" data-press-cycle>
   <div class="container">
-    <div class="press-cycle__inner" data-press-cycle>
+    <div class="press-cycle__inner">
       {quotes.map((q, i) => (
         <figure
           class={`press-cycle__quote ${i === 0 ? "is-active" : ""}`}
@@ -32,13 +32,12 @@ const { quotes } = Astro.props;
 
     <div class="press-cycle__controls">
     <button type="button" class="press-cycle__chev" data-press-step="-1" aria-label="Previous quote"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="press-cycle__dots" role="tablist" aria-label="Press quote selector" data-press-dots>
+    <div class="press-cycle__dots" role="group" aria-label="Press quote selector">
       {quotes.map((_, i) => (
         <button
           type="button"
-          role="tab"
-          class={`press-cycle__dot ${i === 0 ? "is-active" : ""}`}
-          aria-selected={i === 0 ? "true" : "false"}
+          class="press-cycle__dot"
+          aria-pressed={i === 0 ? "true" : "false"}
           aria-label={`Quote ${i + 1} of ${quotes.length}`}
           data-press-dot={i}
         ></button>
@@ -120,10 +119,12 @@ const { quotes } = Astro.props;
 
   .press-cycle__dots {
     display: flex;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .press-cycle__chev {
+    flex-shrink: 0;
     width: 2.75rem;
     height: 2.75rem;
     display: flex;
@@ -138,21 +139,28 @@ const { quotes } = Astro.props;
   .press-cycle__chev:hover { color: var(--vermilion); }
 
   .press-cycle__dot {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+
+  .press-cycle__dot::before {
+    content: "";
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--rule);
-    border: 1px solid transparent;
     transition: background var(--t-hover) var(--ease-standard),
                 transform var(--t-hover) var(--ease-out-expo);
   }
 
-  .press-cycle__dot:hover {
+  .press-cycle__dot:hover::before {
     background: var(--accent-soft);
     transform: scale(1.25);
   }
 
-  .press-cycle__dot.is-active {
+  .press-cycle__dot[aria-pressed="true"]::before {
     background: var(--accent);
   }
 
@@ -167,12 +175,9 @@ const { quotes } = Astro.props;
   const root = document.querySelector<HTMLElement>("[data-press-cycle]");
   if (root) {
     const quotes = Array.from(root.querySelectorAll<HTMLElement>("[data-press-quote]"));
-    const dotsContainer = document.querySelector<HTMLElement>("[data-press-dots]");
-    const dots = dotsContainer
-      ? Array.from(dotsContainer.querySelectorAll<HTMLButtonElement>("[data-press-dot]"))
-      : [];
-
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dots = root.querySelectorAll<HTMLButtonElement>("[data-press-dot]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = root.matches(":focus-within");
     let idx = 0;
     let timer: number | null = null;
     const INTERVAL = 9000;
@@ -184,45 +189,40 @@ const { quotes } = Astro.props;
         q.setAttribute("aria-hidden", k === idx ? "false" : "true");
       });
       dots.forEach((d, k) => {
-        d.classList.toggle("is-active", k === idx);
-        d.setAttribute("aria-selected", k === idx ? "true" : "false");
+        d.setAttribute("aria-pressed", k === idx ? "true" : "false");
       });
     };
 
-    const next = () => show(idx + 1);
-
-    const start = () => {
-      if (reduce || timer !== null) return;
-      timer = window.setInterval(next, INTERVAL);
-    };
-
-    const stop = () => {
+    const updateRotation = () => {
       if (timer !== null) {
         window.clearInterval(timer);
         timer = null;
       }
+      if (paused || reduce.matches || document.hidden || root.matches(":hover") || quotes.length < 2) return;
+      timer = window.setInterval(() => show(idx + 1), INTERVAL);
     };
 
     dots.forEach((dot, k) => {
-      dot.addEventListener("click", () => {
-        show(k);
-        stop();
-        start();
-      });
+      dot.addEventListener("click", () => show(k));
     });
 
-    document.querySelectorAll<HTMLButtonElement>("[data-press-step]").forEach((b) => {
-      b.addEventListener("click", () => {
-        show(idx + Number(b.dataset.pressStep));
-        stop();
-        start();
-      });
+    root.querySelectorAll<HTMLButtonElement>("[data-press-step]").forEach((b) => {
+      b.addEventListener("click", () => show(idx + Number(b.dataset.pressStep)));
     });
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stop(); else start();
-    });
+    // Once the reader takes control, leaving and returning must not restart rotation.
+    const pause = () => {
+      paused = true;
+      updateRotation();
+    };
 
-    start();
+    root.addEventListener("focusin", pause);
+    root.addEventListener("pointerdown", pause);
+    root.addEventListener("click", pause);
+    root.addEventListener("pointerenter", updateRotation);
+    root.addEventListener("pointerleave", updateRotation);
+    document.addEventListener("visibilitychange", updateRotation);
+    reduce.addEventListener("change", updateRotation);
+    updateRotation();
   }
 </script>

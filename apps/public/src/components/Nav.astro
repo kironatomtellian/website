@@ -11,6 +11,8 @@ const items = [
   { href: "/contact", label: "Contact" },
 ];
 
+const normalizePath = (path: string) => path.replace(/\/+$/, "").replace(/\.html$/, "");
+const currentPath = normalizePath(Astro.url.pathname);
 ---
 
 <nav class="site-nav" data-nav>
@@ -33,12 +35,7 @@ const items = [
           <a
             class="site-nav__link"
             href={withBase(item.href)}
-            aria-current={
-              Astro.url.pathname === withBase(item.href) ||
-              (item.href !== "/" && Astro.url.pathname.startsWith(withBase(item.href) + "/"))
-                ? "page"
-                : undefined
-            }
+            aria-current={currentPath === normalizePath(withBase(item.href)) ? "page" : undefined}
           >
             {item.label}
           </a>
@@ -50,12 +47,15 @@ const items = [
 
 <style>
   .site-nav {
+    --nav-h-current: var(--nav-h);
     position: fixed;
     inset: 0 0 auto 0;
+    height: var(--nav-h-current);
     z-index: 100;
     background: var(--black);
     color: var(--ink-light);
-    transition: background var(--t-hover) var(--ease-standard),
+    transition: height var(--t-hover) var(--ease-standard),
+                background var(--t-hover) var(--ease-standard),
                 border-color var(--t-hover) var(--ease-standard);
     border-bottom: 1px solid transparent;
   }
@@ -66,6 +66,7 @@ const items = [
   }
 
   .site-nav.is-scrolled {
+    --nav-h-current: var(--nav-h-scrolled);
     background: var(--paper-deep);
     border-bottom-color: var(--rule-dark);
   }
@@ -74,12 +75,7 @@ const items = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--nav-h);
-    transition: height var(--t-hover) var(--ease-standard);
-  }
-
-  .site-nav.is-scrolled .site-nav__inner {
-    height: var(--nav-h-scrolled);
+    height: 100%;
   }
 
   .site-nav__brand {
@@ -145,6 +141,7 @@ const items = [
 
   .site-nav__toggle-bar {
     position: absolute;
+    top: 50%;
     left: 0.5rem;
     right: 0.5rem;
     height: 1px;
@@ -153,17 +150,15 @@ const items = [
                 opacity 200ms var(--ease-standard);
   }
 
-  .site-nav__toggle-bar:nth-child(2) { top: calc(50% - 4px); }
-  .site-nav__toggle-bar:nth-child(3) { top: calc(50% + 4px); }
+  .site-nav__toggle-bar:nth-child(2) { transform: translateY(-4px) rotate(0deg); }
+  .site-nav__toggle-bar:nth-child(3) { transform: translateY(4px) rotate(0deg); }
 
   .site-nav__toggle[aria-expanded="true"] .site-nav__toggle-bar:nth-child(2) {
-    top: 50%;
-    transform: rotate(45deg);
+    transform: translateY(0) rotate(45deg);
   }
 
   .site-nav__toggle[aria-expanded="true"] .site-nav__toggle-bar:nth-child(3) {
-    top: 50%;
-    transform: rotate(-45deg);
+    transform: translateY(0) rotate(-45deg);
   }
 
   .visually-hidden {
@@ -179,7 +174,7 @@ const items = [
 
     .site-nav__list {
       position: fixed;
-      top: var(--nav-h);
+      top: var(--nav-h-current);
       left: 0;
       right: 0;
       bottom: 0;
@@ -190,15 +185,20 @@ const items = [
       background: var(--paper-deep);
       padding: var(--space-8) var(--gutter);
       gap: var(--space-4);
-      transform: translateY(calc(-100% - var(--nav-h)));
+      transform: translateY(-16px);
+      opacity: 0;
       visibility: hidden;
-      transition: transform 350ms var(--ease-out-expo), visibility 0s linear 350ms;
+      transition: top var(--t-hover) var(--ease-standard),
+                  transform 260ms var(--ease-out-expo),
+                  opacity 260ms var(--ease-standard),
+                  visibility 0s linear 260ms;
     }
 
     .site-nav[data-open="true"] .site-nav__list {
       transform: translateY(0);
+      opacity: 1;
       visibility: visible;
-      transition: transform 350ms var(--ease-out-expo), visibility 0s;
+      transition-delay: 0s;
     }
 
     .site-nav__link {
@@ -213,12 +213,19 @@ const items = [
 <script>
   const nav = document.querySelector<HTMLElement>("[data-nav]");
   const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+  const list = document.getElementById("site-nav-list");
 
-  if (nav && toggle) {
+  if (nav && toggle && list) {
+    const mobile = matchMedia("(max-width: 1180px)");
+    const background = document.querySelectorAll<HTMLElement>(".skip-link, main, footer, [data-viewer]");
+    list.inert = mobile.matches;
+
     // The open menu covers the whole screen; the page underneath doesn't scroll.
     const setOpen = (open: boolean) => {
       nav.setAttribute("data-open", open ? "true" : "false");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      list.inert = mobile.matches && !open;
+      background.forEach((el) => { el.inert = open; });
       document.documentElement.style.overflow = open ? "hidden" : "";
     };
 
@@ -231,13 +238,13 @@ const items = [
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && nav.getAttribute("data-open") === "true") setOpen(false);
+      if (e.key === "Escape" && nav.getAttribute("data-open") === "true") {
+        setOpen(false);
+        toggle.focus({ preventScroll: true });
+      }
     });
 
-    // Leaving phone width with the menu open
-    matchMedia("(min-width: 1181px)").addEventListener("change", (e) => {
-      if (e.matches) setOpen(false);
-    });
+    mobile.addEventListener("change", () => setOpen(false));
   }
 
   const onScroll = () => {

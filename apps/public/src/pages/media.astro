@@ -24,7 +24,7 @@ const thumb = (t: string | null) => (t?.startsWith("/") ? withBase(t) : t);
         const k = kind(m.url, m.youtubeId);
         return (
           <li class="media__item" data-fade style={`transition-delay: ${(i % 3) * 90}ms`}>
-            <a class="media__link" href={m.url ?? "#"} target="_blank" rel="noopener noreferrer" data-view="media" data-title={m.title} data-kind={k} data-cursor="View">
+            <a class="media__link" href={m.url ?? "#"} target="_blank" rel="noopener noreferrer" aria-haspopup="dialog" data-view="media" data-title={m.title} data-kind={k} data-cursor="View">
               {thumb(m.thumbnail) ? (
                 <span class="media__frame" data-tilt>
                   <img src={thumb(m.thumbnail)} alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
@@ -80,6 +80,10 @@ const thumb = (t: string | null) => (t?.startsWith("/") ? withBase(t) : t);
     height: 100%;
     object-fit: cover;
     transition: transform 700ms var(--ease-out-expo);
+  }
+
+  .media__frame img[src$="/img/media/12.jpg"] {
+    object-position: 50% 33.4%;
   }
 
   .media__frame--text {

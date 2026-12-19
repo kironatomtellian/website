@@ -14,8 +14,8 @@
  * shows every element in its final state.
  */
 
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const finePointer = window.matchMedia("(pointer: fine)").matches;
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = window.matchMedia("(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)");
 
 function splitWords(el: HTMLElement) {
   if (el.dataset.splitDone) return;
@@ -50,7 +50,7 @@ function splitWords(el: HTMLElement) {
 }
 
 function indexChildren(el: HTMLElement) {
-  [...el.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(Math.min(i, 12))));
+  [...el.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(Math.min(i, 4))));
 }
 
 function countUp(el: HTMLElement) {
@@ -59,7 +59,7 @@ function countUp(el: HTMLElement) {
   const start = performance.now();
   const dur = 1400;
   const tick = (now: number) => {
-    const t = Math.min(1, (now - start) / dur);
+    const t = reduce.matches ? 1 : Math.min(1, (now - start) / dur);
     const eased = 1 - Math.pow(1 - t, 4);
     el.textContent = String(Math.round(target * eased));
     if (t < 1) requestAnimationFrame(tick);
@@ -68,12 +68,14 @@ function countUp(el: HTMLElement) {
 }
 
 function initReveals() {
+  if (typeof IntersectionObserver !== "function") return;
+  const selector = ".reveal, .reveal-stagger, [data-split], [data-stagger], [data-wipe], [data-count], [data-draw], [data-fade]";
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const el = entry.target as HTMLElement;
-        el.classList.add("is-visible", "is-in");
+        el.classList.add("is-in");
         if (el.hasAttribute("data-count")) countUp(el);
         io.unobserve(el);
       }
@@ -81,14 +83,23 @@ function initReveals() {
     { threshold: 0, rootMargin: "0px 0px -8% 0px" },
   );
   document.querySelectorAll<HTMLElement>("[data-split]").forEach(splitWords);
-  document.querySelectorAll<HTMLElement>("[data-stagger]").forEach(indexChildren);
-  document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
-    el.dataset.count ||= el.textContent?.trim() || "0";
-    el.textContent = "0";
+  document.querySelectorAll<HTMLElement>("[data-stagger], .reveal-stagger").forEach(indexChildren);
+  document.querySelectorAll<HTMLElement>(selector).forEach((el) => io.observe(el));
+  const revealFocus = (target: Element) => {
+    for (let el = target.closest(selector); el; el = el.parentElement?.closest(selector) ?? null) {
+      el.classList.add("is-in");
+      io.unobserve(el);
+    }
+  };
+  document.addEventListener("focusin", (event) => {
+    if (event.target instanceof Element) revealFocus(event.target);
   });
-  document
-    .querySelectorAll<HTMLElement>(".reveal, .reveal-stagger, [data-split], [data-stagger], [data-wipe], [data-count], [data-draw], [data-fade]")
-    .forEach((el) => io.observe(el));
+  if (document.activeElement) revealFocus(document.activeElement);
+  reduce.addEventListener("change", () => {
+    io.disconnect();
+    document.documentElement.classList.remove("motion");
+  }, { once: true });
+  document.documentElement.classList.add("motion");
 }
 
 function initParallax() {
@@ -129,35 +140,57 @@ function initProgress() {
 }
 
 function initCursor() {
-  if (!finePointer) return;
-  document.documentElement.classList.add("has-cursor");
+  if (!finePointer.matches) return;
   const dot = document.querySelector<HTMLElement>("[data-cursor-dot]");
   if (!dot) return;
   const label = dot.querySelector("span")!;
-  let x = 0, y = 0, cx = 0, cy = 0;
-  window.addEventListener("pointermove", (e) => {
+  let x = 0, y = 0, cx = 0, cy = 0, frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    dot.classList.remove("is-on");
+    document.documentElement.classList.remove("has-cursor");
+  };
+  const follow = () => {
+    cx += (x - cx) * 0.35;
+    cy += (y - cy) * 0.35;
+    dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    frame = Math.hypot(x - cx, y - cy) > 0.5 ? requestAnimationFrame(follow) : 0;
+  };
+  const move = (e: PointerEvent) => {
+    if (!finePointer.matches || e.pointerType === "touch" || !(e.target instanceof Element)) return;
+    const target = e.target.closest<HTMLElement>("[data-cursor]");
+    if (!target) {
+      if (dot.classList.contains("is-on")) stop();
+      return;
+    }
     x = e.clientX;
     y = e.clientY;
-    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-cursor]");
-    dot.classList.toggle("is-on", Boolean(target));
-    if (target) label.textContent = target.dataset.cursor ?? "";
-  });
-  document.addEventListener("pointerleave", () => dot.classList.remove("is-on"));
-  const loop = () => {
-    cx += (x - cx) * (reduce ? 1 : 0.35);
-    cy += (y - cy) * (reduce ? 1 : 0.35);
-    dot.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    requestAnimationFrame(loop);
+    if (!dot.classList.contains("is-on")) {
+      cx = x;
+      cy = y;
+      document.documentElement.classList.add("has-cursor");
+      dot.classList.add("is-on");
+    }
+    const text = target.dataset.cursor ?? "";
+    if (label.textContent !== text) label.textContent = text;
+    if (!frame) frame = requestAnimationFrame(follow);
   };
-  loop();
+  window.addEventListener("pointerover", move);
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointercancel", stop);
+  document.addEventListener("pointerleave", stop);
+  window.addEventListener("blur", stop);
+  finePointer.addEventListener("change", stop);
 }
 
 /** Big links lean a little towards the pointer. */
 function initMagnets() {
-  if (!finePointer) return;
+  if (!finePointer.matches) return;
   document.querySelectorAll<HTMLElement>("[data-magnet]").forEach((el) => {
     const strength = Number(el.dataset.magnet) || 0.25;
     el.addEventListener("pointermove", (e) => {
+      if (!finePointer.matches) return;
       const r = el.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + r.height / 2);
@@ -169,11 +202,12 @@ function initMagnets() {
 
 /** Images follow the pointer slightly inside their frame. */
 function initTilt() {
-  if (!finePointer) return;
+  if (!finePointer.matches) return;
   document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((el) => {
     const img = el.querySelector<HTMLElement>("img");
     if (!img) return;
     el.addEventListener("pointermove", (e) => {
+      if (!finePointer.matches) return;
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
@@ -183,13 +217,14 @@ function initTilt() {
   });
 }
 
-initCursor();
-
-if (reduce) {
-  document.querySelectorAll("[data-count]").forEach((el) => el.classList.add("is-in"));
-  document.querySelectorAll(".reveal, .reveal-stagger").forEach((el) => el.classList.add("is-visible"));
-} else {
-  initReveals();
+if (!reduce.matches) {
+  // A failed observer must not prevent the navigation or viewer from starting.
+  try {
+    initReveals();
+  } catch (error) {
+    console.warn("Scroll reveals unavailable", error);
+  }
+  initCursor();
   initParallax();
   initProgress();
   initMagnets();

@@ -5,30 +5,32 @@ import { withBase } from "../lib/url";
 import data from "../data/gallery.json";
 
 const photos = data.photos;
-// Three columns filled shortest-first, so the grid ends level.
-const cols: { p: (typeof photos)[number]; i: number }[][] = [[], [], []];
+// Position photos in the shortest column without changing their reading order.
+// If an image has no dimensions, let the grid lay out ordinary rows instead.
 const heights = [0, 0, 0];
-photos.forEach((p, i) => {
+const counts = [0, 0, 0];
+const positions = photos.every(p => p.width && p.height) ? photos.map((p) => {
   const c = heights.indexOf(Math.min(...heights));
-  cols[c].push({ p, i });
+  const style = `--column: ${c + 1}; --offset: ${heights[c] * 100}%; --gaps: ${counts[c]}`;
   heights[c] += p.height / p.width;
-});
+  counts[c]++;
+  return style;
+}) : [];
 ---
 
 <Layout title="Gallery · Kiron Atom Tellian" bodyClass="page-gallery">
   <PageHero title="Gallery" eyebrow="Photography" />
 
   <section class="gallery container">
-    <div class="gallery__grid" data-gallery>
-      {cols.map((col) => (
-        <div class="gallery__col">
-        {col.map(({ p, i }) => (
+    <div class="gallery__grid" data-gallery data-masonry={positions.length > 0 ? "" : undefined}>
+      {photos.map((p, i) => (
         <button
           class="gallery__item"
           type="button"
-          data-index={i}
+          style={positions[i]}
           data-view="gallery"
           data-title=""
+          aria-haspopup="dialog"
           aria-label={`Open ${p.alt}`}
           data-cursor="View"
           data-fade
@@ -43,8 +45,6 @@ photos.forEach((p, i) => {
             height={p.height}
           />
         </button>
-        ))}
-        </div>
       ))}
     </div>
 
@@ -63,17 +63,16 @@ photos.forEach((p, i) => {
   }
 
   .gallery__grid {
+    --gap: var(--space-4);
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
     align-items: start;
   }
 
   .gallery__item {
     display: block;
     width: 100%;
-    margin-bottom: var(--space-4);
-    break-inside: avoid;
     overflow: hidden;
     border: 0;
     padding: 0;
@@ -114,8 +113,15 @@ photos.forEach((p, i) => {
     margin-top: var(--space-12);
   }
 
-  @media (max-width: 640px) {
-    .gallery__grid { grid-template-columns: 1fr; }
+  @media (min-width: 641px) {
+    .gallery__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Percent margins scale with the column width, exactly as the images do. */
+    [data-masonry] .gallery__item {
+      grid-column: var(--column);
+      grid-row: 1;
+      margin-top: calc(var(--offset) + var(--gaps) * var(--gap));
+    }
   }
 
 </style>

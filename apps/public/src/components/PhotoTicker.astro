@@ -16,7 +16,7 @@ const { photos, credit } = Astro.props;
   <ul class="photo-strip__track">
     {photos.map((p) => (
       <li>
-        <button class="photo-strip__item" type="button" data-view="home-photos" data-cursor="View" aria-label={`Open ${p.alt}`}>
+        <button class="photo-strip__item" type="button" data-view="home-photos" data-cursor="View" aria-haspopup="dialog" aria-label={`Open ${p.alt}`}>
           <img src={withBase(p.src)} alt={p.alt} loading="lazy" decoding="async" draggable="false" />
         </button>
       </li>

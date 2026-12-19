@@ -44,6 +44,14 @@ const years = groupByYear(pastConcerts);
   </section>
 </Layout>
 
+<script>
+  const years = document.querySelector<HTMLElement>(".archive-years")!;
+  const archive = document.querySelector<HTMLElement>(".archive")!;
+  const measure = () => archive.style.setProperty("--years-height", `${years.offsetHeight}px`);
+  measure();
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(years);
+</script>
+
 <style>
   .archive-years {
     position: sticky;
@@ -69,6 +77,8 @@ const years = groupByYear(pastConcerts);
   }
 
   .archive {
+    --years-height: 3.375rem;
+    --archive-offset: calc(var(--nav-h-scrolled) + var(--years-height) + var(--space-4));
     padding-block: var(--space-8) var(--section-y);
   }
 
@@ -77,12 +87,12 @@ const years = groupByYear(pastConcerts);
     grid-template-columns: 12.5rem minmax(0, 1fr);
     gap: var(--space-6);
     margin-top: var(--space-20);
-    scroll-margin-top: calc(var(--nav-h) + 4rem);
+    scroll-margin-top: var(--archive-offset);
   }
 
   .archive__head {
     position: sticky;
-    top: calc(var(--nav-h) + 4rem);
+    top: var(--archive-offset);
     align-self: start;
   }
 
@@ -152,6 +162,29 @@ const years = groupByYear(pastConcerts);
   @media (max-width: 900px) {
     .archive__year { grid-template-columns: 1fr; }
     .archive__head { position: static; }
+    .archive__row {
+      grid-template-columns: 8.75rem minmax(0, 1fr);
+      row-gap: var(--space-2);
+    }
+    .archive__date { grid-row: span 2; }
+  }
+
+  @media (max-width: 640px) {
+    .archive-years {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      padding-block: var(--space-1);
+    }
+
+    .archive-years a {
+      display: grid;
+      place-items: center;
+      min-height: 2.75rem;
+    }
+
+    .archive { --years-height: calc(6rem + 1px); }
     .archive__row { grid-template-columns: 1fr; gap: var(--space-2); }
+    .archive__date { grid-row: auto; }
   }
 </style>

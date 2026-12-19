@@ -34,7 +34,7 @@ const words = title.trim().split(/\s+/);
           <span class="hero__line">
             <span class="hero__sr">{w}</span>
             {[...w].map((c, j) => (
-              <span class="hero__ch" aria-hidden="true" style={`animation-delay: ${250 + (words.slice(0, i).join("").length + j) * 55}ms`}>{c}</span>
+              <span class="hero__ch" aria-hidden="true" style={`animation-delay: ${120 + (words.slice(0, i).join("").length + j) * 35}ms`}>{c}</span>
             ))}
           </span>{" "}
         </>
@@ -118,8 +118,7 @@ const words = title.trim().split(/\s+/);
 
   .hero__ch {
     display: inline-block;
-    opacity: 0;
-    animation: hero-letter 1400ms cubic-bezier(0.22, 0.7, 0.2, 1) forwards;
+    animation: hero-letter 900ms cubic-bezier(0.22, 0.7, 0.2, 1) backwards;
   }
 
   @keyframes hero-letter {
@@ -131,12 +130,11 @@ const words = title.trim().split(/\s+/);
     margin: 0;
     color: #c9c3b8;
     letter-spacing: 0.12em;
-    opacity: 0;
-    animation: hero-rise 900ms var(--ease-out-expo) 1500ms forwards;
+    animation: hero-rise 650ms var(--ease-out-expo) 750ms backwards;
   }
 
   @keyframes hero-rise {
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
   }
 
   @media (max-width: 768px) {

@@ -99,15 +99,6 @@ const rows = groupRuns(concerts);
     align-items: start;
     padding-block: 1.75rem;
     border-bottom: 1px solid var(--rule);
-    transition: padding-left var(--t-hover) var(--ease-out-expo);
-  }
-
-  .season__row:hover {
-    padding-left: var(--space-2);
-  }
-
-  .season__row:hover .season__arrow {
-    color: var(--accent);
   }
 
   .season__date {
@@ -149,10 +140,6 @@ const rows = groupRuns(concerts);
 
   .season__row--past {
     color: var(--muted);
-  }
-
-  .season__row--past:hover {
-    padding-left: 0;
   }
 
   .season__row--past .season__city {

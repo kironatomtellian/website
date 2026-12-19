@@ -16,8 +16,10 @@ html {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -196,6 +198,30 @@ hr {
 
 .link-line:hover {
   color: var(--accent);
+}
+
+.link-quiet {
+  display: inline-block;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color var(--t-hover) var(--ease-standard),
+              text-decoration-color var(--t-hover) var(--ease-standard),
+              scale 140ms var(--ease-standard);
+}
+
+.link-quiet:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.link-quiet:active {
+  text-decoration-thickness: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-quiet:active { scale: 0.97; }
 }
 
 .pill {

@@ -158,13 +158,12 @@ const blocks = data.blocks as Block[];
     line-height: 1.08;
   }
 
-  :global(.motion) .bio [data-fade] {
+  :global(.motion) .bio [data-fade]:not(.is-in) {
     transform: translateY(14px);
-    transition: opacity 1400ms cubic-bezier(0.33, 0, 0.2, 1), transform 1400ms cubic-bezier(0.33, 0, 0.2, 1);
   }
 
   :global(.motion) .bio [data-fade].is-in {
-    transform: none;
+    transition-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
   }
 
   .bio__more {

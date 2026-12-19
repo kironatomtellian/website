@@ -40,9 +40,6 @@ const {
     <link rel="alternate" type="text/calendar" title="Concert calendar" href={withBase("/schedule.ics")} />
     <title>{title}</title>
     <meta name="theme-color" content="#0b0b0b" />
-    <script is:inline>
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-    </script>
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#main">Skip to content</a>

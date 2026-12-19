@@ -16,7 +16,7 @@
     <button class="viewer__btn" type="button" data-viewer-step="-1" aria-label="Previous">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4 7 12l8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <p class="viewer__caption" data-viewer-caption></p>
+    <p class="viewer__caption" id="viewer-caption" data-viewer-caption aria-live="polite" aria-atomic="true"></p>
     <button class="viewer__btn" type="button" data-viewer-step="1" aria-label="Next">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 4 8 8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -46,9 +46,11 @@
     text.textContent = src ? "" : (el.dataset.title ?? "");
     if (href && href !== "#") {
       link.href = href;
+      link.setAttribute("aria-labelledby", caption.id);
       link.dataset.cursor = el.dataset.kind === "Video" || el.dataset.kind === "Radio" ? "Play" : "Open";
     } else {
       link.removeAttribute("href");
+      link.removeAttribute("aria-labelledby");
       delete link.dataset.cursor;
     }
     play.style.display = el.querySelector(".play") ? "" : "none";
@@ -59,8 +61,7 @@
     const el = (e.target as HTMLElement).closest<HTMLElement>("[data-view]");
     if (!el || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    items = [...document.querySelectorAll<HTMLElement>(`[data-view="${el.dataset.view}"]`)]
-      .sort((a, b) => Number(a.dataset.index ?? 0) - Number(b.dataset.index ?? 0));
+    items = [...document.querySelectorAll<HTMLElement>(`[data-view="${el.dataset.view}"]`)];
     show(items.indexOf(el));
     dlg.showModal();
     // A modal dialog sits in the top layer, so the orange cursor moves in with it.

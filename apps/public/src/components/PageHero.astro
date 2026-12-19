@@ -121,7 +121,7 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--vermilion);
-    animation: page-hero-fade 800ms var(--ease-out-expo) 200ms both;
+    animation: page-hero-fade 600ms var(--ease-out-expo) 75ms both;
   }
 
   .page-hero__title {
@@ -151,8 +151,8 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
 
   .page-hero__w > span {
     display: inline-block;
-    animation: page-hero-rise 1100ms var(--ease-out-expo) both;
-    animation-delay: calc(250ms + var(--i) * 90ms);
+    animation: page-hero-rise 700ms var(--ease-out-expo) both;
+    animation-delay: calc(100ms + var(--i) * 50ms);
   }
 
   .page-hero__it {
@@ -165,7 +165,7 @@ const words = [...title.split(/\s+/).filter(Boolean).map((w) => ({ w, it: false 
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
-    animation: page-hero-fade 800ms var(--ease-out-expo) 700ms both;
+    animation: page-hero-fade 600ms var(--ease-out-expo) 300ms both;
   }
 
   .page-hero__aside :global(a) {
