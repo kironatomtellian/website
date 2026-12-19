@@ -20,14 +20,14 @@ const seasons = [
       <h2 id="kit-bios" class="display-l kit__h">Biographies</h2>
       <div class="kit__cards" data-stagger>
         {data.bios.map((b, i) => (
-          <div class="kit__card">
+          <div class="kit__card" data-cursor="Copy">
             <div class="kit__bio" id={`bio-${i}`}>
               {b.text.split("\n\n").map((p) => <p>{p}</p>)}
             </div>
             <button class="pill kit__copy" type="button" data-copy={`bio-${i}`}>Copy text</button>
           </div>
         ))}
-        <div class="kit__card">
+        <div class="kit__card" data-cursor="Read">
           <p>The full biography with competition history and studies, as on the biography page.</p>
           <a class="pill pill--solid kit__copy" href={withBase(data.fullBioPath)}>Read and copy →</a>
         </div>
@@ -39,7 +39,7 @@ const seasons = [
       <div class="kit__photos" data-stagger>
         {data.photos.map((p) => (
           <figure>
-            <a href={withBase(p.full ?? p.src)} download aria-label={`Download photo: ${p.label}`}>
+            <a href={withBase(p.full ?? p.src)} download data-cursor="Download" aria-label={`Download photo: ${p.label}`}>
               <img src={withBase(p.src)} alt={p.alt} loading="lazy" decoding="async" />
             </a>
           </figure>
