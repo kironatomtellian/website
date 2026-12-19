@@ -182,6 +182,9 @@ const items = [
       top: var(--nav-h);
       left: 0;
       right: 0;
+      bottom: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       flex-direction: column;
       align-items: flex-start;
       background: var(--paper-deep);
@@ -190,7 +193,6 @@ const items = [
       transform: translateY(calc(-100% - var(--nav-h)));
       visibility: hidden;
       transition: transform 350ms var(--ease-out-expo), visibility 0s linear 350ms;
-      border-bottom: 1px solid var(--rule-dark);
     }
 
     .site-nav[data-open="true"] .site-nav__list {
@@ -213,17 +215,28 @@ const items = [
   const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
 
   if (nav && toggle) {
+    // The open menu covers the whole screen; the page underneath doesn't scroll.
+    const setOpen = (open: boolean) => {
+      nav.setAttribute("data-open", open ? "true" : "false");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      document.documentElement.style.overflow = open ? "hidden" : "";
+    };
+
     toggle.addEventListener("click", () => {
-      const open = nav.getAttribute("data-open") === "true";
-      nav.setAttribute("data-open", open ? "false" : "true");
-      toggle.setAttribute("aria-expanded", open ? "false" : "true");
+      setOpen(nav.getAttribute("data-open") !== "true");
     });
 
     nav.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        nav.setAttribute("data-open", "false");
-        toggle.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", () => setOpen(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.getAttribute("data-open") === "true") setOpen(false);
+    });
+
+    // Leaving phone width with the menu open
+    matchMedia("(min-width: 1181px)").addEventListener("change", (e) => {
+      if (e.matches) setOpen(false);
     });
   }
 
